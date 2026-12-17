@@ -70,7 +70,8 @@ describe('HomeComponent', () => {
     expect(el.textContent).toContain('Projects Delivered');
     expect(el.textContent).toContain('Neural Intelligence');
     expect(el.textContent).toContain('How We');
-    expect(el.textContent).toContain('Our Partners');
+    expect(el.querySelector('app-partners-section')?.textContent).toContain('Partners');
+    expect(el.querySelector('app-partners-section')?.textContent).toContain('Google Cloud');
   });
 
   describe('route registration', () => {

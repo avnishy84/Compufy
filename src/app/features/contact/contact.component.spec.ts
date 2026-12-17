@@ -84,8 +84,7 @@ describe('ContactComponent', () => {
       message: 'We need help architecting a multi-tenant SaaS platform.',
     });
 
-    await Promise.resolve();
-    await Promise.resolve();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     expect(component.submitted()).toBeTrue();
@@ -102,8 +101,7 @@ describe('ContactComponent', () => {
     fillValidForm();
 
     component.onSubmit();
-    await Promise.resolve();
-    await Promise.resolve();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     expect(component.submitted()).toBeFalse();
