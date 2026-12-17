@@ -10,30 +10,40 @@ import { CommonModule } from '@angular/common';
   template: `
     <div class="flex flex-col gap-1">
       @if (label()) {
-        <label class="text-sm font-medium text-slate-300">{{ label() }}</label>
+        <label [attr.for]="inputId" class="text-sm font-medium text-slate-300">{{ label() }}</label>
       }
       @if (type() === 'textarea') {
         <textarea
+          [id]="inputId"
           [formControl]="control()"
           [placeholder]="placeholder()"
+          [attr.aria-invalid]="control().invalid && control().touched ? 'true' : null"
+          [attr.aria-describedby]="control().invalid && control().touched ? errorId : null"
           rows="4"
-          class="rounded-lg border border-slate-700 bg-surface-card px-3 py-2 text-white placeholder-slate-500 focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+          class="rounded-lg border border-slate-700 bg-surface-card px-3 py-2 text-white placeholder-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
         ></textarea>
       } @else {
         <input
+          [id]="inputId"
           [type]="type()"
           [formControl]="control()"
           [placeholder]="placeholder()"
-          class="rounded-lg border border-slate-700 bg-surface-card px-3 py-2 text-white placeholder-slate-500 focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+          [attr.aria-invalid]="control().invalid && control().touched ? 'true' : null"
+          [attr.aria-describedby]="control().invalid && control().touched ? errorId : null"
+          class="rounded-lg border border-slate-700 bg-surface-card px-3 py-2 text-white placeholder-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
         />
       }
       @if (control().invalid && control().touched) {
-        <span class="text-xs text-red-400" role="alert">{{ errorMessage() }}</span>
+        <span [id]="errorId" class="text-xs text-red-400" role="alert">{{ errorMessage() }}</span>
       }
     </div>
   `,
 })
 export class InputComponent {
+  private static nextId = 0;
+  readonly inputId = `app-input-${++InputComponent.nextId}`;
+  readonly errorId = `${this.inputId}-error`;
+
   label = input<string>('');
   control = input.required<FormControl>();
   type = input<string>('text');

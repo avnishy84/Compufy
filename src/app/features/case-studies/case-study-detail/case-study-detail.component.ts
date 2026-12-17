@@ -1,25 +1,24 @@
 import { Component, ChangeDetectionStrategy, signal, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
 import { CASE_STUDIES_BY_SLUG } from '../../../data/static/case-studies.data';
 import { CaseStudy } from '../../../data/models/case-study.model';
-import { ButtonComponent } from '../../../shared/button/button.component';
+import { SeoService } from '../../../core/seo.service';
 
 @Component({
   selector: 'app-case-study-detail',
   standalone: true,
-  imports: [RouterLink, ButtonComponent],
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (caseStudy(); as study) {
-      <main class="min-h-screen bg-surface px-6 py-20">
+      <div class="min-h-screen bg-surface px-6 py-20">
         <div class="mx-auto max-w-4xl">
 
           <!-- Back link -->
           <a
             routerLink="/"
-            class="mb-10 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-brand-accent transition-colors duration-200"
+            class="mb-10 inline-flex items-center gap-2 rounded text-sm text-slate-400 hover:text-brand-accent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
           >
             ← Back to home
           </a>
@@ -69,22 +68,22 @@ import { ButtonComponent } from '../../../shared/button/button.component';
                 [href]="study.liveDemoUrl"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-7 py-3.5 text-lg font-semibold text-white transition-colors duration-200 hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
-                <app-button variant="primary" size="lg">View Live Demo</app-button>
+                View Live Demo
               </a>
             </div>
           }
 
         </div>
-      </main>
+      </div>
     }
   `,
 })
 export class CaseStudyDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly titleService = inject(Title);
-  private readonly metaService = inject(Meta);
+  private readonly seo = inject(SeoService);
 
   readonly caseStudy = signal<CaseStudy | null>(null);
 
@@ -98,7 +97,22 @@ export class CaseStudyDetailComponent implements OnInit {
     }
 
     this.caseStudy.set(study);
-    this.titleService.setTitle(`${study.projectTitle} | Compufy Technology`);
-    this.metaService.updateTag({ name: 'description', content: study.shortDescription });
+    this.seo.setPage({
+      title: `${study.projectTitle} — Case Study`,
+      description: study.shortDescription.slice(0, 160),
+      canonicalPath: `/case-studies/${study.slug}`,
+      ogType: 'article',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: study.projectTitle,
+        description: study.shortDescription,
+        url: `https://compufytech.web.app/case-studies/${study.slug}`,
+        author: {
+          '@type': 'ProfessionalService',
+          name: 'Compufy Technology',
+        },
+      },
+    });
   }
 }

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CardComponent } from '../../../shared/card/card.component';
 import { scrollReveal } from '../../../shared/animations/animations';
 
@@ -36,7 +36,7 @@ const WHAT_WE_DO = [
 @Component({
   selector: 'app-what-we-do-section',
   standalone: true,
-  imports: [CardComponent],
+  imports: [CardComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [scrollReveal],
   template: `
@@ -54,10 +54,9 @@ const WHAT_WE_DO = [
         </p>
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           @for (item of items; track item.id) {
-            <button
-              type="button"
-              class="cursor-pointer text-left"
-              (click)="navigate(item.slug)"
+            <a
+              [routerLink]="['/services', item.slug]"
+              class="group block h-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
               <app-card
                 [title]="item.title"
@@ -66,7 +65,7 @@ const WHAT_WE_DO = [
                 [subtitle]="item.subtitle"
                 [cta]="item.cta"
               />
-            </button>
+            </a>
           }
         </div>
       </div>
@@ -75,9 +74,4 @@ const WHAT_WE_DO = [
 })
 export class WhatWeDoSectionComponent {
   readonly items = WHAT_WE_DO;
-  private readonly router = inject(Router);
-
-  navigate(slug: string): void {
-    this.router.navigate(['/services', slug]);
-  }
 }

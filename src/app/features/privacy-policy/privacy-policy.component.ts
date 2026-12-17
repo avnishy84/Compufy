@@ -9,7 +9,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
       <div class="max-w-3xl mx-auto">
 
         <h1 class="text-3xl sm:text-4xl font-bold text-white mb-2">Privacy Policy</h1>
-        <p class="text-slate-500 text-sm mb-10">Last Updated: March 26, 2026</p>
+        <p class="text-slate-400 text-sm mb-10">Last Updated: March 26, 2026</p>
 
         <p class="text-slate-300 mb-10 leading-relaxed">
           Compufy Technology ("we," "our," or "us") is committed to protecting your privacy.
@@ -77,16 +77,16 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
             </p>
             <dl class="space-y-1 text-sm">
               <div class="flex gap-2">
-                <dt class="text-slate-500 w-20 shrink-0">Email</dt>
+                <dt class="text-slate-400 w-20 shrink-0">Email</dt>
                 <dd>
                   <a href="mailto:compufykanpur@gmail.com"
-                     class="text-brand-accent hover:underline">
+                     class="text-brand-accent hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
                     compufykanpur&#64;gmail.com
                   </a>
                 </dd>
               </div>
               <div class="flex gap-2">
-                <dt class="text-slate-500 w-20 shrink-0">Address</dt>
+                <dt class="text-slate-400 w-20 shrink-0">Address</dt>
                 <dd class="text-slate-300">Kanpur, Uttar Pradesh, India</dd>
               </div>
             </dl>

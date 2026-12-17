@@ -7,33 +7,39 @@ import { SeoConfig } from '../data/models/seo.model';
 
 const SITE_NAME = 'Compufy Technology';
 const BASE_URL  = 'https://compufytech.web.app';
-const DEFAULT_OG_IMAGE = '/og-default.png';
+const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.png`;
+const LINKEDIN_URL = 'https://www.linkedin.com/in/avnishy84/';
+
+const HOME_SEO: SeoConfig = {
+  title: 'Compufy Technology — SaaS Engineering & IT Consulting',
+  description: 'Architecting secure, multi-tenant SaaS platforms and aligning your tech strategy for scale. Compufy Technology delivers cutting-edge web development, cloud solutions, and professional IT consulting.',
+  canonicalPath: '/',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: 'Compufy Technology',
+    url: BASE_URL,
+    logo: `${BASE_URL}/favicon.webp`,
+    image: DEFAULT_OG_IMAGE,
+    email: 'compufykanpur@gmail.com',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Kanpur',
+      addressRegion: 'Uttar Pradesh',
+      addressCountry: 'IN',
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      email: 'compufykanpur@gmail.com',
+      contactType: 'customer service',
+    },
+    sameAs: [LINKEDIN_URL],
+  },
+};
 
 const PAGE_SEO: Record<string, SeoConfig> = {
-  '/': {
-    title: 'Compufy Technology — Software Company in Kanpur',
-    description: 'Top software company in Kanpur, UP. Web, mobile & cloud solutions built to scale. Get a free consultation today.',
-    canonicalPath: '/',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'Compufy Technology',
-      url: BASE_URL,
-      logo: `${BASE_URL}/favicon.webp`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Kanpur',
-        addressRegion: 'Uttar Pradesh',
-        addressCountry: 'IN',
-      },
-      contactPoint: {
-        '@type': 'ContactPoint',
-        email: 'compufykanpur@gmail.com',
-        contactType: 'customer service',
-      },
-      sameAs: [],
-    },
-  },
+  '/': HOME_SEO,
+  '/home': HOME_SEO,
   '/services': {
     title: 'Web & Mobile App Development Services — Kanpur',
     description: 'Custom web, mobile & cloud development services in Kanpur. Angular, React Native & AWS experts. Get a quote today.',
@@ -43,9 +49,9 @@ const PAGE_SEO: Record<string, SeoConfig> = {
       '@type': 'Service',
       name: 'Software Development Services',
       provider: {
-        '@type': 'Organization',
+        '@type': 'ProfessionalService',
         name: 'Compufy Technology',
-        address: { '@type': 'PostalAddress', addressLocality: 'Kanpur', addressRegion: 'Uttar Pradesh' },
+        address: { '@type': 'PostalAddress', addressLocality: 'Kanpur', addressRegion: 'Uttar Pradesh', addressCountry: 'IN' },
       },
       areaServed: { '@type': 'City', name: 'Kanpur' },
       serviceType: ['Web Development', 'Mobile App Development', 'Cloud Solutions', 'Digital Marketing'],
@@ -78,11 +84,39 @@ const PAGE_SEO: Record<string, SeoConfig> = {
     title: 'Careers at Compufy Technology — Kanpur',
     description: 'Join Compufy Technology in Kanpur. Open roles for Angular, cloud & mobile developers. Build great products. Apply today.',
     canonicalPath: '/careers',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Careers at Compufy Technology',
+      url: `${BASE_URL}/careers`,
+    },
   },
   '/ai-approach': {
     title: 'AI-Powered Development — Compufy Technology',
     description: "Compufy Technology's AI-first approach to software in Kanpur. Smarter, faster, scalable digital products for modern businesses.",
     canonicalPath: '/ai-approach',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'AI-Powered Development — Compufy Technology',
+      url: `${BASE_URL}/ai-approach`,
+    },
+  },
+  '/privacy-policy': {
+    title: 'Privacy Policy',
+    description: 'Privacy Policy for Compufy Technology in compliance with India\'s Digital Personal Data Protection (DPDP) Act, 2023.',
+    canonicalPath: '/privacy-policy',
+  },
+  '/terms-of-service': {
+    title: 'Terms of Service',
+    description: 'Terms of Service governing access to and use of Compufy Technology\'s website and software solutions.',
+    canonicalPath: '/terms-of-service',
+  },
+  '/demo-unavailable': {
+    title: 'Live Demo Unavailable',
+    description: 'Live demo access details for confidential client engagements.',
+    canonicalPath: '/demo-unavailable',
+    noIndex: true,
   },
 };
 
@@ -98,11 +132,13 @@ export class SeoService {
 
   init(): void {
     this.router.events.pipe(
-      filter(e => e instanceof NavigationEnd)
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd)
     ).subscribe((e) => {
-      const url = (e as NavigationEnd).urlAfterRedirects.split('?')[0];
-      const config = PAGE_SEO[url] ?? PAGE_SEO['/'];
-      this.setPage(config);
+      const url = e.urlAfterRedirects.split('?')[0];
+      const config = PAGE_SEO[url];
+      if (config) {
+        this.setPage(config);
+      }
     });
   }
 
@@ -114,8 +150,11 @@ export class SeoService {
    * robots tag, and optional JSON-LD structured data.
    */
   setPage(config: SeoConfig): void {
-    // Title
-    this.titleSvc.setTitle(`${config.title} | ${SITE_NAME}`);
+    // Title — avoid duplicating brand name if already included
+    const fullTitle = config.title.includes(SITE_NAME)
+      ? config.title
+      : `${config.title} | ${SITE_NAME}`;
+    this.titleSvc.setTitle(fullTitle);
 
     // Meta description
     this.meta.updateTag({ name: 'description', content: config.description });
@@ -124,9 +163,13 @@ export class SeoService {
     this.meta.removeTag('name="robots"');
     if (config.noIndex) {
       this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
+    } else {
+      this.meta.addTag({ name: 'robots', content: 'index, follow' });
     }
 
-    const ogImage = config.ogImage ?? DEFAULT_OG_IMAGE;
+    const ogImage = config.ogImage
+      ? (config.ogImage.startsWith('http') ? config.ogImage : `${BASE_URL}${config.ogImage}`)
+      : DEFAULT_OG_IMAGE;
     const ogType  = config.ogType  ?? 'website';
     const canonicalUrl = `${BASE_URL}${config.canonicalPath}`;
 
@@ -156,24 +199,25 @@ export class SeoService {
    * Clears any JSON-LD and canonical link.
    */
   setPageNotFound(label: string): void {
-    this.titleSvc.setTitle(`${label} | ${SITE_NAME}`);
+    const fullTitle = label.includes(SITE_NAME) ? label : `${label} | ${SITE_NAME}`;
+    this.titleSvc.setTitle(fullTitle);
     this.meta.removeTag('name="robots"');
     this.meta.addTag({ name: 'robots', content: 'noindex, nofollow' });
     // Clear canonical & JSON-LD for 404 pages
-    this.doc.getElementById('seo-canonical')?.remove();
+    this.doc.querySelector('link[rel="canonical"]')?.remove();
     this.setJsonLd(undefined);
   }
 
   // ── Private helpers ─────────────────────────────────────────────────────────
 
   private setCanonical(url: string): void {
-    let link = this.doc.getElementById('seo-canonical') as HTMLLinkElement | null;
+    let link = this.doc.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!link) {
       link = this.doc.createElement('link');
-      link.id = 'seo-canonical';
       link.setAttribute('rel', 'canonical');
       this.doc.head.appendChild(link);
     }
+    link.id = 'seo-canonical';
     link.setAttribute('href', url);
   }
 

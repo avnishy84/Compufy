@@ -8,7 +8,7 @@ export const CLIENT_PROJECTS_DATA: ClientProject[] = [
     industry: 'AI / Career Tech',
     tagline: 'AI-powered resume builder with ATS scoring, GPT-4o optimization, role tailoring, LinkedIn comparison, and PDF/DOCX export.',
     initials: 'CV',
-    logoUrl: '/cvio.png',
+    logoUrl: '/cvio.webp',
     overview: `CVio solves a common pain point for job seekers: resumes that look good to humans but fail Applicant Tracking Systems (ATS). The platform combines document parsing, AI-powered rewriting, ATS scoring, role-specific tailoring, personal branding analysis, and LinkedIn consistency checking into a single cohesive workflow.`,
     quote: `"Most resume tools give you a single ATS score and call it done. CVio gives you a weighted 6-category breakdown, tells you exactly what to fix, and rewrites it for you — without inventing facts."`,
     featureGroups: [
@@ -85,7 +85,7 @@ Next.js API Routes
     industry: 'Web / Personal Branding',
     tagline: 'A fully responsive personal portfolio built in under a day using AI-assisted development, prompt engineering, and agentic AI workflows.',
     initials: 'PW',
-    logoUrl: '/avnish-transparent.png',
+    logoUrl: '/avnish-transparent.webp',
     overview: `This portfolio website is itself a project — a demonstration of what modern AI-assisted development looks like in practice. The entire site was designed, built, and deployed in under a day through natural language conversation with Kiro, an agentic AI IDE. No design tools, no manual CSS tweaking sessions, no hours spent reading Firebase docs.`,
     quote: `"The biggest lesson: scalability isn't about making things faster. It's about controlling how work flows through the system — and AI is the best flow controller I've found."`,
     featureGroups: [

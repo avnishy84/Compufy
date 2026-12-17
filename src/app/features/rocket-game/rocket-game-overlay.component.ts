@@ -6,6 +6,7 @@ import {
   OnDestroy,
   PLATFORM_ID,
   ViewChild,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -23,6 +24,7 @@ import { GameStateService } from './game-state.service';
   template: `
     <canvas
       #gameCanvas
+      aria-hidden="true"
       class="fixed top-0 left-0 w-screen h-screen"
       [style.pointer-events]="active() ? 'auto' : 'none'"
       style="z-index: 9999;"
@@ -36,35 +38,38 @@ import { GameStateService } from './game-state.service';
         <div
           class="fixed inset-0 z-[10002] flex items-center justify-center sm:hidden"
           style="background:rgba(15,15,30,0.85);backdrop-filter:blur(12px);"
-          aria-live="polite"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rocket-start-title"
         >
           <div class="flex flex-col items-center gap-6 px-8 py-10 rounded-2xl text-white text-center"
                style="background:rgba(99,102,241,0.12);border:1.5px solid rgba(99,102,241,0.35);max-width:320px;width:90%;">
-            <h2 class="text-2xl font-bold">Rocket Game</h2>
+            <h2 id="rocket-start-title" class="text-2xl font-bold">Rocket Game</h2>
             <p class="text-slate-300 text-sm">Destroy all targets to win!</p>
             <!-- Controls legend -->
             <div class="flex flex-col gap-3 w-full text-sm">
               <div class="flex items-center gap-3">
-                <span class="text-2xl">🕹️</span>
+                <span class="text-2xl" aria-hidden="true">🕹️</span>
                 <span class="text-slate-300">D-pad — steer the rocket</span>
               </div>
               <div class="flex items-center gap-3">
-                <span class="text-2xl">🚀</span>
+                <span class="text-2xl" aria-hidden="true">🚀</span>
                 <span class="text-slate-300">Fire button — shoot bullets</span>
               </div>
             </div>
             <!-- Actions -->
             <div class="flex gap-3 w-full">
               <button
+                #startPlayBtn
                 type="button"
-                class="flex-1 py-3 rounded-xl font-semibold text-white"
+                class="flex-1 py-3 rounded-xl font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 style="background:rgba(99,102,241,0.6);border:1.5px solid rgba(99,102,241,0.8);min-height:44px;"
                 aria-label="Start game"
                 (click)="onStartPlay()"
               >Play</button>
               <button
                 type="button"
-                class="flex-1 py-3 rounded-xl font-semibold text-slate-300"
+                class="flex-1 py-3 rounded-xl font-semibold text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 style="background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.15);min-height:44px;"
                 aria-label="Cancel and exit"
                 (click)="deactivate()"
@@ -79,11 +84,13 @@ import { GameStateService } from './game-state.service';
         <div
           class="fixed inset-0 z-[10002] flex items-center justify-center sm:hidden"
           style="background:rgba(15,15,30,0.85);backdrop-filter:blur(12px);"
-          aria-live="polite"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rocket-end-title"
         >
           <div class="flex flex-col items-center gap-6 px-8 py-10 rounded-2xl text-white text-center"
                style="background:rgba(99,102,241,0.12);border:1.5px solid rgba(99,102,241,0.35);max-width:320px;width:90%;">
-            <h2 class="text-2xl font-bold">You Win! 🎉</h2>
+            <h2 id="rocket-end-title" class="text-2xl font-bold">You Win! 🎉</h2>
             <p class="text-slate-300 text-sm">All targets destroyed</p>
             <div class="flex flex-col items-center gap-1">
               <span class="text-slate-400 text-xs uppercase tracking-widest">Final Score</span>
@@ -91,15 +98,16 @@ import { GameStateService } from './game-state.service';
             </div>
             <div class="flex gap-3 w-full">
               <button
+                #playAgainBtn
                 type="button"
-                class="flex-1 py-3 rounded-xl font-semibold text-white"
+                class="flex-1 py-3 rounded-xl font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 style="background:rgba(99,102,241,0.6);border:1.5px solid rgba(99,102,241,0.8);min-height:44px;"
                 aria-label="Play again"
                 (click)="playAgain()"
               >Play Again</button>
               <button
                 type="button"
-                class="flex-1 py-3 rounded-xl font-semibold text-slate-300"
+                class="flex-1 py-3 rounded-xl font-semibold text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 style="background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.15);min-height:44px;"
                 aria-label="Exit game"
                 (click)="deactivate()"
@@ -260,8 +268,24 @@ import { GameStateService } from './game-state.service';
 })
 export class RocketGameOverlayComponent implements AfterViewInit, OnDestroy {
   @ViewChild('gameCanvas') private canvasRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('startPlayBtn') private startPlayBtn?: ElementRef<HTMLButtonElement>;
+  @ViewChild('playAgainBtn') private playAgainBtn?: ElementRef<HTMLButtonElement>;
 
   private readonly gameState = inject(GameStateService);
+  private previousFocus: HTMLElement | null = null;
+
+  constructor() {
+    effect(() => {
+      if (!this.isBrowser) return;
+      if (this.showStartScreen()) {
+        this.previousFocus ??= document.activeElement as HTMLElement | null;
+        queueMicrotask(() => this.startPlayBtn?.nativeElement.focus());
+      } else if (this.showEndScreen()) {
+        this.previousFocus ??= document.activeElement as HTMLElement | null;
+        queueMicrotask(() => this.playAgainBtn?.nativeElement.focus());
+      }
+    });
+  }
   readonly active = this.gameState.active;
   readonly canvasWidth = signal<number>(0);
   readonly canvasHeight = signal<number>(0);
@@ -346,11 +370,23 @@ export class RocketGameOverlayComponent implements AfterViewInit, OnDestroy {
     if (!this.isBrowser) return;
 
     this.inputHandler.attach(window);
-    this.targetCache = buildCache();
-
-    document.addEventListener('click', this.onTriggerClick);
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('resize', this.onResize);
+
+    if (this.gameState.active()) {
+      if (this.gameState.showStartScreen()) {
+        this.canvasWidth.set(window.innerWidth);
+        this.canvasHeight.set(window.innerHeight);
+        this.isLandscape.set(window.innerWidth > window.innerHeight);
+        this.targetCache = buildCache();
+      } else {
+        const coords = this.gameState.spawnCoords();
+        this.activate(
+          coords?.x ?? window.innerWidth / 2,
+          coords?.y ?? window.innerHeight / 2
+        );
+      }
+    }
   }
 
   ngOnDestroy(): void {
@@ -364,7 +400,6 @@ export class RocketGameOverlayComponent implements AfterViewInit, OnDestroy {
       this.resizeRafId = null;
     }
 
-    document.removeEventListener('click', this.onTriggerClick);
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('resize', this.onResize);
 
@@ -409,6 +444,8 @@ export class RocketGameOverlayComponent implements AfterViewInit, OnDestroy {
       const ctx = canvas.getContext('2d');
       ctx?.clearRect(0, 0, canvas.width, canvas.height);
     }
+    this.previousFocus?.focus();
+    this.previousFocus = null;
   }
 
   // ── Private engine helpers ──────────────────────────────────────────────
@@ -430,6 +467,10 @@ export class RocketGameOverlayComponent implements AfterViewInit, OnDestroy {
 
   onStartPlay(): void {
     this.gameState.showStartScreen.set(false);
+    if (!this.targetCache.length) {
+      this.targetCache = buildCache();
+    }
+    this.engine.spawnAt(window.innerWidth / 2, window.innerHeight / 2);
     this.startEngine();
   }
 

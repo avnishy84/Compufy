@@ -9,7 +9,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
       <div class="max-w-3xl mx-auto">
 
         <h1 class="text-3xl sm:text-4xl font-bold text-white mb-2">Terms of Service</h1>
-        <p class="text-slate-500 text-sm mb-10">Last Updated: March 26, 2026</p>
+        <p class="text-slate-400 text-sm mb-10">Last Updated: March 26, 2026</p>
 
         <p class="text-slate-300 mb-10 leading-relaxed">
           Welcome to Compufy Technology. By accessing our website or using our services,
@@ -87,8 +87,8 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
           <div class="bg-surface-card rounded-xl p-6 border border-white/10">
             <p class="text-slate-400 text-sm">
               Questions about these terms? Reach us at
-              <a href="mailto:helpdesk@compufy.tech" class="text-brand-accent hover:underline ml-1">
-                helpdesk&#64;compufy.tech
+              <a href="mailto:compufykanpur@gmail.com" class="text-brand-accent hover:underline ml-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+                compufykanpur&#64;gmail.com
               </a>
             </p>
           </div>

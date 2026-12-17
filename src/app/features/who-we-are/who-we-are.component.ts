@@ -40,7 +40,7 @@ interface TeamMember {
   imports: [RouterLink, LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="min-h-screen bg-surface">
+    <div class="min-h-screen bg-surface">
 
       <!-- Background blobs -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
@@ -53,7 +53,7 @@ interface TeamMember {
 
         <!-- ── Page Hero ── -->
         <section class="mb-20 text-center">
-          <span class="mb-4 inline-block rounded-full border border-brand-primary/30 bg-brand-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-brand-primary">
+          <span class="mb-4 inline-block rounded-full border border-indigo-400/30 bg-brand-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-indigo-400">
             Who We Are
           </span>
           <h1 class="mb-5 text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-6xl">
@@ -111,7 +111,7 @@ interface TeamMember {
             @for (value of coreValues; track value.label) {
               <div class="rounded-2xl border border-white/10 bg-surface-card p-6 transition-all duration-150 hover:border-brand-primary/40 hover:bg-surface-card/80">
                 <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary/10">
-                  <lucide-icon [img]="value.icon" [size]="20" class="text-brand-primary"></lucide-icon>
+                  <lucide-icon [img]="value.icon" [size]="20" class="text-indigo-400" aria-hidden="true"></lucide-icon>
                 </div>
                 <p class="text-base font-semibold text-white">{{ value.label }}</p>
               </div>
@@ -131,7 +131,7 @@ interface TeamMember {
           <div class="grid gap-4 sm:grid-cols-2">
             @for (item of differentiators; track item) {
               <div class="flex items-start gap-4 rounded-2xl border border-white/10 bg-surface-card p-6 transition-all duration-150 hover:border-brand-primary/40 hover:bg-surface-card/80">
-                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-primary/20 text-xs font-bold text-brand-primary">✓</span>
+                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-primary/20 text-xs font-bold text-indigo-400" aria-hidden="true">✓</span>
                 <p class="leading-relaxed text-slate-300">{{ item }}</p>
               </div>
             }
@@ -149,7 +149,7 @@ interface TeamMember {
           </div>
           <div class="flex flex-wrap justify-center gap-3">
             @for (tag of expertiseTags; track tag) {
-              <span class="rounded-full border border-brand-primary/20 bg-brand-primary/10 px-4 py-2 text-sm font-medium text-brand-primary">
+              <span class="rounded-full border border-indigo-400/20 bg-brand-primary/10 px-4 py-2 text-sm font-medium text-indigo-400">
                 {{ tag }}
               </span>
             }
@@ -162,6 +162,7 @@ interface TeamMember {
             <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16">
 
               <!-- Avatar -->
+              <!-- TODO: Replace initial avatars with verified team member portrait photos -->
               <div class="flex shrink-0 justify-center lg:justify-start">
                 <div class="relative">
                   <div class="flex h-28 w-28 items-center justify-center rounded-full border-2 border-brand-secondary/40 bg-brand-secondary/10 text-4xl font-extrabold text-brand-secondary sm:h-36 sm:w-36 sm:text-5xl">
@@ -200,6 +201,7 @@ interface TeamMember {
             <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16">
 
               <!-- Avatar -->
+              <!-- TODO: Replace initial avatars with verified team member portrait photos -->
               <div class="flex shrink-0 justify-center lg:justify-start">
                 <div class="relative">
                   <div class="flex h-28 w-28 items-center justify-center rounded-full border-2 border-brand-primary/40 bg-brand-primary/10 text-4xl font-extrabold text-brand-primary sm:h-36 sm:w-36 sm:text-5xl">
@@ -221,7 +223,7 @@ interface TeamMember {
                       target="_blank"
                       rel="noopener noreferrer"
                       [attr.aria-label]="founder.name + ' on LinkedIn'"
-                      class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition-all duration-150 hover:border-white/20 hover:text-white"
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition-all duration-150 hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/>
@@ -235,7 +237,7 @@ interface TeamMember {
                 <!-- Expertise badges -->
                 <div class="flex flex-wrap justify-center gap-2 lg:justify-start">
                   @for (category of founder.skillCategories; track category.label) {
-                    <span class="rounded-full border border-brand-primary/20 bg-brand-primary/10 px-3 py-1 text-sm font-medium text-brand-primary">
+                    <span class="rounded-full border border-indigo-400/20 bg-brand-primary/10 px-3 py-1 text-sm font-medium text-indigo-400">
                       {{ category.label }}
                     </span>
                   } @empty {
@@ -289,7 +291,7 @@ interface TeamMember {
         <section class="mb-20">
           <div class="mx-auto max-w-[700px] rounded-2xl border border-white/5 bg-surface-card/50 px-8 py-10 text-center">
             <div class="mx-auto mb-5 h-px w-16 rounded-full bg-gradient-to-r from-brand-secondary to-brand-accent"></div>
-            <h3 class="mb-3 text-sm font-semibold uppercase tracking-widest text-slate-300">The Team With Us</h3>
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-widest text-slate-300">The Team With Us</h2>
             <p class="leading-relaxed text-slate-400">
               Behind every delivery is a dedicated group of engineers, designers, testers and support specialists who work quietly behind the scenes. Their craft, care and consistency power the growth of Compufy's partners, one successful project at a time.
             </p>
@@ -361,7 +363,7 @@ interface TeamMember {
             <h2 class="mb-6 text-2xl font-bold text-white sm:text-3xl">Have an idea? Let's build it together.</h2>
             <a
               routerLink="/contact"
-              class="inline-block rounded-xl bg-brand-primary px-8 py-3 text-sm font-semibold text-white transition-all duration-150 hover:opacity-90"
+              class="inline-block rounded-xl bg-indigo-600 px-8 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
               Contact Us
             </a>
@@ -369,7 +371,7 @@ interface TeamMember {
         </section>
 
       </div>
-    </main>
+    </div>
   `,
 })
 export class WhoWeAreComponent {
