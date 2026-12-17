@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule, Lightbulb, Users, Zap, Eye, TrendingUp, LucideIconData } from 'lucide-angular';
+import { LucideAngularModule, Lightbulb, Users, Zap, Eye, TrendingUp, Handshake, Search, RefreshCw, MessageSquare, Sprout, Check, LucideIconData } from 'lucide-angular';
 import { FOUNDER_DATA } from '../../data/static/cto.data';
 import { FounderProfile } from '../../data/models/founder.model';
 
@@ -90,7 +90,7 @@ interface TeamMember {
           </div>
           <div class="grid gap-6 grid-cols-1 sm:grid-cols-2">
             @for (card of missionVisionCards; track card.type) {
-              <div class="rounded-2xl border border-white/10 bg-surface-card p-8 transition-all duration-150 hover:border-brand-primary/40 hover:bg-surface-card/80">
+              <div class="premium-card premium-card-hover rounded-2xl border border-white/10 p-8">
                 <h3 class="mb-3 text-xl font-bold text-white">{{ card.heading }}</h3>
                 <p class="leading-relaxed text-slate-300">{{ card.text }}</p>
               </div>
@@ -109,8 +109,8 @@ interface TeamMember {
           </div>
           <div class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             @for (value of coreValues; track value.label) {
-              <div class="rounded-2xl border border-white/10 bg-surface-card p-6 transition-all duration-150 hover:border-brand-primary/40 hover:bg-surface-card/80">
-                <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary/10">
+              <div class="premium-card premium-card-hover rounded-2xl border border-white/10 p-6">
+                <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-400/20 bg-brand-primary/10">
                   <lucide-icon [img]="value.icon" [size]="20" class="text-indigo-400" aria-hidden="true"></lucide-icon>
                 </div>
                 <p class="text-base font-semibold text-white">{{ value.label }}</p>
@@ -130,8 +130,10 @@ interface TeamMember {
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
             @for (item of differentiators; track item) {
-              <div class="flex items-start gap-4 rounded-2xl border border-white/10 bg-surface-card p-6 transition-all duration-150 hover:border-brand-primary/40 hover:bg-surface-card/80">
-                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-primary/20 text-xs font-bold text-indigo-400" aria-hidden="true">✓</span>
+              <div class="premium-card premium-card-hover flex items-start gap-4 rounded-2xl border border-white/10 p-6">
+                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-primary/20 text-indigo-400" aria-hidden="true">
+                  <lucide-icon [img]="checkIcon" [size]="14" aria-hidden="true"></lucide-icon>
+                </span>
                 <p class="leading-relaxed text-slate-300">{{ item }}</p>
               </div>
             }
@@ -311,9 +313,9 @@ interface TeamMember {
 
           <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @for (value of teamValues; track value.title) {
-              <div class="rounded-2xl border border-white/10 bg-surface-card p-6">
-                <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary/10 text-xl">
-                  {{ value.icon }}
+              <div class="premium-card premium-card-hover rounded-2xl border border-white/10 p-6">
+                <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-400/20 bg-brand-primary/10 text-indigo-400">
+                  <lucide-icon [img]="value.icon" [size]="20" aria-hidden="true"></lucide-icon>
                 </div>
                 <h3 class="mb-2 text-base font-bold text-white">{{ value.title }}</h3>
                 <p class="text-sm leading-relaxed text-slate-400">{{ value.description }}</p>
@@ -376,6 +378,7 @@ interface TeamMember {
 })
 export class WhoWeAreComponent {
   readonly founder: FounderProfile = FOUNDER_DATA;
+  readonly checkIcon = Check;
 
   readonly missionVisionCards: MissionVisionCard[] = [
     {
@@ -482,34 +485,34 @@ export class WhoWeAreComponent {
     'Partnership Development',
   ];
 
-  readonly teamValues = [
+  readonly teamValues: Array<{ icon: LucideIconData; title: string; description: string }> = [
     {
-      icon: '🤝',
+      icon: Handshake,
       title: 'Client-First Mindset',
       description: 'We treat every client engagement as a partnership. Your goals drive our decisions from day one.',
     },
     {
-      icon: '🔍',
+      icon: Search,
       title: 'Deep Technical Expertise',
       description: 'From architecture to deployment, we bring hands-on experience across the full stack to every project.',
     },
     {
-      icon: '🔄',
+      icon: RefreshCw,
       title: 'Iterative Delivery',
       description: 'We ship in short cycles, gather feedback early, and adapt quickly — so you always know where things stand.',
     },
     {
-      icon: '💬',
+      icon: MessageSquare,
       title: 'Transparent Communication',
       description: 'No black boxes. We keep you in the loop with clear updates, honest timelines, and open conversations.',
     },
     {
-      icon: '⚡',
+      icon: Zap,
       title: 'Speed Without Compromise',
       description: 'We move fast but never cut corners on quality, security, or maintainability.',
     },
     {
-      icon: '🌱',
+      icon: Sprout,
       title: 'Long-Term Thinking',
       description: 'We build solutions that scale with your business, not just ones that solve today\'s problem.',
     },

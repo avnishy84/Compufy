@@ -23,16 +23,16 @@ export class ButtonComponent {
   type = input<'button' | 'submit' | 'reset'>('button');
 
   buttonClasses() {
-    const base = 'inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 disabled:cursor-not-allowed';
+    const base = 'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 disabled:cursor-not-allowed';
     const variants = {
-      primary: 'bg-indigo-600 hover:bg-indigo-500 text-white focus-visible:ring-indigo-400',
-      secondary: 'bg-violet-700 hover:bg-violet-600 text-white focus-visible:ring-violet-400',
-      outline: 'border border-indigo-400 text-indigo-400 hover:bg-indigo-600 hover:border-indigo-600 hover:text-white focus-visible:ring-indigo-400',
+      primary: 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 hover:shadow-indigo-500/35 focus-visible:ring-indigo-400',
+      secondary: 'bg-violet-700 hover:bg-violet-600 text-white shadow-lg shadow-violet-700/20 focus-visible:ring-violet-400',
+      outline: 'border border-white/15 bg-white/5 text-slate-200 hover:border-indigo-400/50 hover:bg-indigo-500/15 hover:text-white focus-visible:ring-indigo-400',
     };
     const sizes = {
-      sm: 'px-3 py-1.5 text-sm',
-      md: 'px-5 py-2.5 text-base',
-      lg: 'px-7 py-3.5 text-lg',
+      sm: 'px-3.5 py-1.5 text-sm',
+      md: 'px-5 py-2.5 text-sm',
+      lg: 'px-7 py-3.5 text-base',
     };
     return `${base} ${variants[this.variant()]} ${sizes[this.size()]}`;
   }

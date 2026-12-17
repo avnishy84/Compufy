@@ -66,7 +66,7 @@ import { RouterLink } from '@angular/router';
             <!-- Glow ring behind canvas -->
             <div class="absolute inset-0 rounded-3xl bg-gradient-to-br from-brand-accent/10 to-brand-primary/10 blur-2xl" aria-hidden="true"></div>
 
-            <div class="relative rounded-3xl border border-white/10 bg-surface-card overflow-hidden" style="height:360px;">
+            <div class="premium-card relative rounded-3xl border border-white/10 overflow-hidden shadow-[0_24px_64px_-16px_rgba(6,182,212,0.2)]" style="height:360px;">
               <canvas #aiCanvas style="position:absolute;top:0;left:0;width:100%;height:100%;" aria-hidden="true"></canvas>
 
               <!-- Overlay label -->

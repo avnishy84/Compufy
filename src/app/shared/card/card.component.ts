@@ -7,21 +7,21 @@ import { LucideAngularModule } from 'lucide-angular';
   imports: [LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="group rounded-xl border border-slate-700/50 bg-surface-glass p-6 backdrop-blur-glass transition-all duration-200 hover:-translate-y-1 hover:border-brand-primary/40">
+    <div class="premium-card premium-card-hover group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 p-7 backdrop-blur-glass">
       @if (icon()) {
-        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-brand-primary/10 text-indigo-400">
+        <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-400/20 bg-indigo-500/10 text-indigo-400 shadow-inner">
           <lucide-icon [name]="icon()" [size]="20" aria-hidden="true" />
         </div>
       }
       @if (subtitle()) {
-        <p class="mb-1 text-xs font-semibold uppercase tracking-widest text-brand-accent">{{ subtitle() }}</p>
+        <p class="mb-1.5 text-xs font-semibold uppercase tracking-widest text-brand-accent">{{ subtitle() }}</p>
       }
-      <h3 class="mb-2 text-lg font-semibold text-white">{{ title() }}</h3>
-      <p class="text-sm leading-relaxed text-slate-400">{{ description() }}</p>
+      <h3 class="mb-2.5 text-lg font-bold text-white">{{ title() }}</h3>
+      <p class="flex-1 text-sm leading-relaxed text-slate-400">{{ description() }}</p>
       @if (cta()) {
-        <div class="mt-4 flex items-center gap-1 text-sm font-medium text-indigo-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <div class="mt-6 flex items-center gap-1.5 text-sm font-semibold text-indigo-400 transition-colors duration-200 group-hover:text-brand-accent">
           <span>{{ cta() }}</span>
-          <lucide-icon name="arrow-right" [size]="14" aria-hidden="true" />
+          <lucide-icon name="arrow-right" [size]="15" class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
         </div>
       }
     </div>

@@ -12,26 +12,26 @@ import { SeoService } from '../../../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (caseStudy(); as study) {
-      <div class="min-h-screen bg-surface px-6 py-20">
+      <div class="min-h-screen bg-surface px-4 py-12 sm:px-6 sm:py-20">
         <div class="mx-auto max-w-4xl">
 
           <!-- Back link -->
           <a
             routerLink="/"
-            class="mb-10 inline-flex items-center gap-2 rounded text-sm text-slate-400 hover:text-brand-accent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            class="mb-8 inline-flex min-h-[44px] items-center gap-2 rounded text-sm text-slate-400 hover:text-brand-accent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:mb-10"
           >
             ← Back to home
           </a>
 
           <!-- Header -->
-          <header class="mb-12">
+          <header class="mb-10 sm:mb-12">
             <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-brand-accent">
               {{ study.clientName }}
             </p>
             <h1 class="mb-4 text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
               {{ study.projectTitle }}
             </h1>
-            <p class="text-lg text-slate-400">{{ study.shortDescription }}</p>
+            <p class="text-base text-slate-400 sm:text-lg">{{ study.shortDescription }}</p>
 
             <!-- Tags -->
             <div class="mt-6 flex flex-wrap gap-2">
@@ -44,18 +44,18 @@ import { SeoService } from '../../../core/seo.service';
           </header>
 
           <!-- Content sections -->
-          <div class="space-y-10">
-            <section class="rounded-2xl border border-white/5 bg-surface-card p-8">
+          <div class="space-y-6 sm:space-y-10">
+            <section class="rounded-2xl border border-white/5 bg-surface-card p-5 sm:p-8">
               <h2 class="mb-4 text-xl font-semibold text-white">The Problem</h2>
               <p class="leading-relaxed text-slate-400">{{ study.problemStatement }}</p>
             </section>
 
-            <section class="rounded-2xl border border-white/5 bg-surface-card p-8">
+            <section class="rounded-2xl border border-white/5 bg-surface-card p-5 sm:p-8">
               <h2 class="mb-4 text-xl font-semibold text-white">Our Solution</h2>
               <p class="leading-relaxed text-slate-400">{{ study.solution }}</p>
             </section>
 
-            <section class="rounded-2xl border border-white/5 bg-surface-card p-8">
+            <section class="rounded-2xl border border-white/5 bg-surface-card p-5 sm:p-8">
               <h2 class="mb-4 text-xl font-semibold text-white">Technical Depth</h2>
               <p class="leading-relaxed text-slate-400">{{ study.technicalDepth }}</p>
             </section>

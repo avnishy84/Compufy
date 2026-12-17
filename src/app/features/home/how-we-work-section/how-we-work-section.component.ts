@@ -48,13 +48,13 @@ const STEPS = [
           <div class="pointer-events-none absolute left-0 right-0 top-8 hidden h-px bg-gradient-to-r from-brand-primary/20 via-brand-accent/40 to-brand-secondary/20 lg:block"></div>
 
           @for (item of steps; track item.step) {
-            <div class="relative flex flex-col gap-4 rounded-2xl border border-white/5 bg-surface-card p-6 backdrop-blur-glass">
-              <span class="text-4xl font-extrabold text-white/5 select-none">{{ item.step }}</span>
-              <div class="absolute left-6 top-6 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-primary to-brand-secondary text-sm font-bold text-white shadow-lg">
+            <div class="premium-card premium-card-hover relative flex flex-col gap-4 rounded-2xl border border-white/10 p-7 backdrop-blur-glass">
+              <span class="font-display text-4xl font-extrabold text-white/5 select-none">{{ item.step }}</span>
+              <div class="absolute left-6 top-6 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 ring-2 ring-surface">
                 {{ item.step }}
               </div>
               <div class="mt-6">
-                <h3 class="mb-2 text-lg font-semibold text-white">{{ item.title }}</h3>
+                <h3 class="mb-2 text-lg font-bold text-white">{{ item.title }}</h3>
                 <p class="text-sm leading-relaxed text-slate-400">{{ item.description }}</p>
               </div>
             </div>

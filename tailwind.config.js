@@ -4,6 +4,10 @@ module.exports = {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
       colors: {
         brand: {
           primary:   '#6366f1',  // indigo-500
@@ -13,10 +17,10 @@ module.exports = {
         surface: {
           DEFAULT: '#0f172a',    // slate-900
           card:    '#1e293b',    // slate-800
-          glass:   'rgba(30,41,59,0.6)',
+          glass:   'rgba(15,23,42,0.78)',
         },
       },
-      backdropBlur: { glass: '12px' },
+      backdropBlur: { glass: '16px' },
     },
   },
   plugins: [],

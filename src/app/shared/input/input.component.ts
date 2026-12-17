@@ -20,7 +20,7 @@ import { CommonModule } from '@angular/common';
           [attr.aria-invalid]="control().invalid && control().touched ? 'true' : null"
           [attr.aria-describedby]="control().invalid && control().touched ? errorId : null"
           rows="4"
-          class="rounded-lg border border-slate-700 bg-surface-card px-3 py-2 text-white placeholder-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+          class="rounded-xl border border-white/10 bg-slate-900/70 px-4 py-2.5 text-sm text-white placeholder-slate-400 shadow-inner transition focus:border-indigo-400/70 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
         ></textarea>
       } @else {
         <input
@@ -30,7 +30,7 @@ import { CommonModule } from '@angular/common';
           [placeholder]="placeholder()"
           [attr.aria-invalid]="control().invalid && control().touched ? 'true' : null"
           [attr.aria-describedby]="control().invalid && control().touched ? errorId : null"
-          class="rounded-lg border border-slate-700 bg-surface-card px-3 py-2 text-white placeholder-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+          class="rounded-xl border border-white/10 bg-slate-900/70 px-4 py-2.5 text-sm text-white placeholder-slate-400 shadow-inner transition focus:border-indigo-400/70 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
         />
       }
       @if (control().invalid && control().touched) {

@@ -1,33 +1,35 @@
 import { routes } from './app.routes';
 
 describe('app.routes', () => {
-  it('should have a route for /', () => {
-    const homeRoute = routes.find(r => r.path === '');
-    expect(homeRoute).toBeDefined();
-    expect(homeRoute!.loadComponent).toBeDefined();
+  const expectedLazyPaths = [
+    '',
+    'home',
+    'services',
+    'services/:id',
+    'contact',
+    'who-we-are',
+    'careers',
+    'ai-approach',
+    'privacy-policy',
+    'terms-of-service',
+    'case-studies/:slug',
+    'clients/:slug',
+    'demo-unavailable',
+    '404-game',
+    '**',
+  ];
+
+  expectedLazyPaths.forEach(path => {
+    it(`should have a lazy-loaded route for "${path}"`, () => {
+      const route = routes.find(r => r.path === path);
+      expect(route).toBeDefined();
+      expect(route!.loadComponent).toBeDefined();
+      expect(typeof route!.loadComponent).toBe('function');
+    });
   });
 
-  it('should have a route for /services', () => {
-    const servicesRoute = routes.find(r => r.path === 'services');
-    expect(servicesRoute).toBeDefined();
-    expect(servicesRoute!.loadComponent).toBeDefined();
-  });
-
-  it('should have a route for /contact', () => {
-    const contactRoute = routes.find(r => r.path === 'contact');
-    expect(contactRoute).toBeDefined();
-    expect(contactRoute!.loadComponent).toBeDefined();
-  });
-
-  it('wildcard route should redirect to /', () => {
-    const wildcardRoute = routes.find(r => r.path === '**');
-    expect(wildcardRoute).toBeDefined();
-    expect(wildcardRoute!.redirectTo).toBe('');
-  });
-
-  it('all feature routes should use loadComponent (lazy loading)', () => {
-    const featureRoutes = routes.filter(r => r.path !== '**');
-    featureRoutes.forEach(route => {
+  it('all routes should use loadComponent (lazy loading)', () => {
+    routes.forEach(route => {
       expect(route.loadComponent).toBeDefined();
     });
   });
