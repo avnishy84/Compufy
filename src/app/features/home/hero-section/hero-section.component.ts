@@ -3,11 +3,12 @@ import { Router } from '@angular/router';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { scrollReveal } from '../../../shared/animations/animations';
 import { GameStateService } from '../../rocket-game/game-state.service';
+import { SpacetimeFabricCanvasComponent } from '../../../shared/spacetime-fabric-canvas/spacetime-fabric-canvas.component';
 
 @Component({
   selector: 'app-hero-section',
   standalone: true,
-  imports: [ButtonComponent],
+  imports: [ButtonComponent, SpacetimeFabricCanvasComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [scrollReveal],
   template: `
@@ -20,9 +21,17 @@ import { GameStateService } from '../../rocket-game/game-state.service';
         <div class="absolute right-1/4 bottom-1/4 h-96 w-96 translate-x-1/2 translate-y-1/2 rounded-full bg-brand-secondary/10 blur-3xl"></div>
       </div>
 
+      <!-- Interactive 3D space-time fabric -->
+      <app-spacetime-fabric-canvas />
+
       <div class="relative z-10 flex flex-col items-center gap-20 text-center lg:flex-row lg:text-left lg:gap-16">
         <!-- Text content: h1 renders immediately, sub-content animates in -->
-        <div class="max-w-2xl">
+        <div class="relative max-w-2xl">
+          <!-- Seamless radial scrim to preserve text legibility over the spacetime fabric -->
+          <div
+            class="pointer-events-none -inset-x-10 -inset-y-8 absolute -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(15,23,42,0.9)_0%,rgba(15,23,42,0.68)_52%,transparent_80%)] blur-md"
+            aria-hidden="true"
+          ></div>
           <h1 class="target mb-4 text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
             Powering the Future with
             <span class="bg-gradient-to-r from-brand-primary to-brand-accent bg-clip-text text-transparent">
@@ -30,7 +39,7 @@ import { GameStateService } from '../../rocket-game/game-state.service';
             </span>
           </h1>
           <div [@scrollReveal]>
-            <p class="mb-8 text-lg text-slate-400 sm:text-xl">
+            <p class="mb-8 text-lg leading-relaxed text-slate-200/90 sm:text-xl">
               Compufy Technology delivers cutting-edge web development, digital solutions, and professional IT consulting to help your business thrive in the digital age.
             </p>
             <app-button variant="primary" size="lg" (click)="navigateToServices()">
