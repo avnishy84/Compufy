@@ -25,22 +25,22 @@ export const COMPANY_VALUES: CompanyValue[] = [
 
 export const WHY_JOIN_ITEMS: WhyJoinItem[] = [
   {
-    icon: '🚀',
+    icon: 'rocket',
     title: 'Accelerated Growth',
     description: 'Work on challenging projects that stretch your skills and fast-track your career development.',
   },
   {
-    icon: '🌍',
+    icon: 'globe',
     title: 'Flexible Work Environment',
     description: 'Enjoy remote-first flexibility with a culture built on trust, autonomy, and work-life balance.',
   },
   {
-    icon: '📚',
+    icon: 'book-open',
     title: 'Learning Culture',
     description: 'Access continuous learning resources, mentorship, and time dedicated to exploring new technologies.',
   },
   {
-    icon: '🤝',
+    icon: 'handshake',
     title: 'Impactful Work',
     description: 'Contribute to real products used by real clients — your work makes a measurable difference from day one.',
   },

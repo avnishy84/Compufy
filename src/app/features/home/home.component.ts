@@ -29,33 +29,33 @@ import { CaseStudiesSectionComponent } from '../case-studies/case-studies-sectio
       @defer (on viewport) {
         <app-stats-section />
       } @placeholder {
-        <div class="bg-surface-card" style="min-height:192px" aria-hidden="true"></div>
+        <div class="bg-surface-card min-h-[260px] sm:min-h-[192px]" aria-hidden="true"></div>
       }
       @defer (on viewport) {
         <app-ai-teaser-section />
       } @placeholder {
-        <div class="bg-surface" style="min-height:552px" aria-hidden="true"></div>
+        <div class="bg-surface min-h-[760px] lg:min-h-[552px]" aria-hidden="true"></div>
       }
       @defer (on viewport) {
         <app-how-we-work-section />
       } @placeholder {
-        <div class="bg-surface" style="min-height:520px" aria-hidden="true"></div>
+        <div class="bg-surface min-h-[960px] sm:min-h-[680px] lg:min-h-[520px]" aria-hidden="true"></div>
       }
       @defer (on viewport) {
         <app-case-studies-section />
       } @placeholder {
-        <div class="bg-surface" style="min-height:540px" aria-hidden="true"></div>
+        <div class="bg-surface min-h-[1100px] lg:min-h-[540px]" aria-hidden="true"></div>
       }
       <!-- TODO: Add client testimonials section once verified client quotes and attributions are available -->
       @defer (on viewport) {
         <app-partners-section />
       } @placeholder {
-        <div class="bg-surface" style="min-height:420px" aria-hidden="true"></div>
+        <div class="bg-surface min-h-[820px] sm:min-h-[560px] lg:min-h-[420px]" aria-hidden="true"></div>
       }
       @defer (on viewport) {
         <app-cta-section />
       } @placeholder {
-        <div class="bg-surface" style="min-height:400px" aria-hidden="true"></div>
+        <div class="bg-surface min-h-[460px] sm:min-h-[400px]" aria-hidden="true"></div>
       }
     </div>
   `,

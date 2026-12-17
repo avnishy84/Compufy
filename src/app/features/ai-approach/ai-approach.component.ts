@@ -10,9 +10,10 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { LucideAngularModule, Brain, Search, Zap, ChartColumn, LucideIconData } from 'lucide-angular';
 
 interface AiPillar {
-  icon: string;
+  icon: LucideIconData;
   title: string;
   description: string;
   tags: string[];
@@ -27,7 +28,7 @@ interface WorkflowStep {
 @Component({
   selector: 'app-ai-approach',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-surface">
@@ -72,9 +73,9 @@ interface WorkflowStep {
 
           <div class="grid gap-6 sm:grid-cols-2">
             @for (pillar of pillars; track pillar.title) {
-              <div class="rounded-2xl border border-white/10 bg-surface-card p-7 transition-colors hover:border-brand-accent/30">
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-accent/10 text-2xl">
-                  {{ pillar.icon }}
+              <div class="premium-card premium-card-hover rounded-2xl border border-white/10 p-7">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-brand-accent/25 bg-brand-accent/10 text-brand-accent">
+                  <lucide-icon [img]="pillar.icon" [size]="22" aria-hidden="true" />
                 </div>
                 <h3 class="mb-2 text-lg font-bold text-white">{{ pillar.title }}</h3>
                 <p class="mb-4 text-sm leading-relaxed text-slate-400">{{ pillar.description }}</p>
@@ -142,7 +143,7 @@ interface WorkflowStep {
                   <div [class]="i % 2 === 0
                     ? 'lg:w-1/2 lg:pr-16 lg:text-right w-full'
                     : 'lg:w-1/2 lg:pl-16 lg:ml-auto w-full'">
-                    <div class="rounded-2xl border border-white/10 bg-surface-card p-6 transition-all duration-300 hover:border-brand-accent/40 hover:shadow-[0_0_24px_rgba(34,211,238,0.08)]">
+                    <div class="premium-card premium-card-hover rounded-2xl border border-white/10 p-6">
                       <div [class]="i % 2 === 0
                         ? 'flex items-center gap-3 mb-3 lg:flex-row-reverse'
                         : 'flex items-center gap-3 mb-3'">
@@ -195,7 +196,7 @@ interface WorkflowStep {
 
             <div class="grid gap-4 sm:grid-cols-3">
               @for (agent of agents; track agent.name) {
-                <div class="rounded-xl border border-white/10 bg-surface-card p-5">
+                <div class="premium-card rounded-xl border border-white/10 p-5">
                   <p class="mb-1 text-xs font-semibold uppercase tracking-widest text-indigo-400">{{ agent.role }}</p>
                   <h3 class="mb-2 text-base font-bold text-white">{{ agent.name }}</h3>
                   <p class="text-sm leading-relaxed text-slate-400">{{ agent.description }}</p>
@@ -214,7 +215,7 @@ interface WorkflowStep {
 
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @for (outcome of outcomes; track outcome.label) {
-              <div class="rounded-2xl border border-white/10 bg-surface-card p-6 text-center">
+              <div class="premium-card rounded-2xl border border-white/10 p-6 text-center">
                 <p class="mb-1 text-3xl font-extrabold text-brand-accent">{{ outcome.value }}</p>
                 <p class="text-sm font-semibold text-white">{{ outcome.label }}</p>
                 <p class="mt-1 text-xs text-slate-400">{{ outcome.detail }}</p>
@@ -411,28 +412,28 @@ export class AiApproachComponent implements AfterViewInit, OnDestroy {
 
   readonly pillars: AiPillar[] = [
     {
-      icon: '🧠',
+      icon: Brain,
       title: 'AI-Assisted Code Generation',
       description:
         'We use large language model agents to scaffold boilerplate, generate typed interfaces from API contracts, and suggest implementation patterns — letting engineers focus on architecture and business logic rather than repetitive code.',
       tags: ['LLM Agents', 'Code Scaffolding', 'TypeScript', 'API Contracts'],
     },
     {
-      icon: '🔍',
+      icon: Search,
       title: 'Automated Code Review & Quality',
       description:
         'Neural agents run alongside our CI pipeline to flag security vulnerabilities, detect anti-patterns, and enforce coding standards before a human reviewer ever sees the PR. Issues are caught earlier and fixed faster.',
       tags: ['Static Analysis', 'Security Scanning', 'CI/CD', 'Code Standards'],
     },
     {
-      icon: '⚡',
+      icon: Zap,
       title: 'Intelligent Test Generation',
       description:
         'We use AI to generate property-based and unit test cases from function signatures and business rules. This dramatically increases coverage without proportionally increasing the time engineers spend writing tests.',
       tags: ['Property-Based Testing', 'Test Coverage', 'Jasmine', 'fast-check'],
     },
     {
-      icon: '📊',
+      icon: ChartColumn,
       title: 'Process Optimisation & Analytics',
       description:
         'AI agents analyse sprint velocity, deployment frequency, and incident patterns to surface bottlenecks in our delivery process. We act on data, not gut feel, to continuously improve how we work.',

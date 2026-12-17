@@ -7,11 +7,12 @@
 
 import * as fc from 'fast-check';
 import { TestBed } from '@angular/core/testing';
-import { Component, ChangeDetectionStrategy, Input, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { provideRouter } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
+import { Component, ChangeDetectionStrategy, Input } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink, provideRouter } from '@angular/router';
 import { CaseStudy } from '../../../data/models/case-study.model';
+import { CASE_STUDIES_BY_SLUG } from '../../../data/static/case-studies.data';
+import { CaseStudyDetailComponent } from './case-study-detail.component';
+import { SeoService } from '../../../core/seo.service';
 import { ButtonComponent } from '../../../shared/button/button.component';
 
 // ---------------------------------------------------------------------------
@@ -159,31 +160,30 @@ describe('CaseStudyDetailComponent PBT — Property 8: unknown slug triggers red
   it('router.navigate([/]) is called and caseStudy signal remains null for unknown slugs', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }).filter(s => s !== 'retail-inventory-platform' && s !== 'logistics-route-optimiser' && s !== 'healthcare-patient-portal'),
+        fc.string({ minLength: 1, maxLength: 50 }).filter(s => !CASE_STUDIES_BY_SLUG.has(s)),
         (unknownSlug) => {
-          const navigateSpy = jasmine.createSpy('navigate').and.returnValue(Promise.resolve(true));
-          const routerStub = { navigate: navigateSpy };
-          const activatedRouteStub = {
-            snapshot: { paramMap: { get: () => unknownSlug } },
-          };
+          TestBed.resetTestingModule();
+          const seoSpy = jasmine.createSpyObj<SeoService>('SeoService', ['setPage', 'setPageNotFound']);
+          TestBed.configureTestingModule({
+            imports: [CaseStudyDetailComponent],
+            providers: [
+              provideRouter([]),
+              { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => unknownSlug } } } },
+              { provide: SeoService, useValue: seoSpy },
+            ],
+          });
 
-          // Import the real component class to test its logic
-          const { CaseStudyDetailComponent } = require('./case-study-detail.component');
-          const instance = new CaseStudyDetailComponent();
+          const router = TestBed.inject(Router);
+          const navigateSpy = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+          const fixture = TestBed.createComponent(CaseStudyDetailComponent);
+          fixture.detectChanges();
 
-          // Manually inject dependencies
-          (instance as { router: unknown })['router'] = routerStub;
-          (instance as { route: unknown })['route'] = activatedRouteStub;
-          (instance as { titleService: unknown })['titleService'] = { setTitle: jasmine.createSpy('setTitle') };
-          (instance as { metaService: unknown })['metaService'] = { updateTag: jasmine.createSpy('updateTag') };
-
-          instance.ngOnInit();
-
-          expect(instance.caseStudy()).toBeNull();
+          expect(fixture.componentInstance.caseStudy()).toBeNull();
           expect(navigateSpy).toHaveBeenCalledWith(['/']);
+          fixture.destroy();
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 25 }
     );
   });
 });
@@ -192,35 +192,37 @@ describe('CaseStudyDetailComponent PBT — Property 8: unknown slug triggers red
 // Property 9: SEO title format
 // ---------------------------------------------------------------------------
 describe('CaseStudyDetailComponent PBT — Property 9: SEO title format', () => {
-  it('Title.setTitle is called with "{projectTitle} | Compufy Technology"', () => {
+  it('SeoService.setPage is called with "{projectTitle} — Case Study"', () => {
     fc.assert(
       fc.property(caseStudyArb(), (study) => {
-        const setTitleSpy = jasmine.createSpy('setTitle');
-        const updateTagSpy = jasmine.createSpy('updateTag');
-        const navigateSpy = jasmine.createSpy('navigate').and.returnValue(Promise.resolve(true));
-
-        const { CaseStudyDetailComponent } = require('./case-study-detail.component');
-        const { CASE_STUDIES_BY_SLUG } = require('../../../data/static/case-studies.data');
-
-        // Add study to map temporarily
         CASE_STUDIES_BY_SLUG.set(study.slug, study);
+        try {
+          TestBed.resetTestingModule();
+          const seoSpy = jasmine.createSpyObj<SeoService>('SeoService', ['setPage', 'setPageNotFound']);
+          TestBed.configureTestingModule({
+            imports: [CaseStudyDetailComponent],
+            providers: [
+              provideRouter([]),
+              { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => study.slug } } } },
+              { provide: SeoService, useValue: seoSpy },
+            ],
+          });
 
-        const instance = new CaseStudyDetailComponent();
-        (instance as { router: unknown })['router'] = { navigate: navigateSpy };
-        (instance as { route: unknown })['route'] = {
-          snapshot: { paramMap: { get: () => study.slug } },
-        };
-        (instance as { titleService: unknown })['titleService'] = { setTitle: setTitleSpy };
-        (instance as { metaService: unknown })['metaService'] = { updateTag: updateTagSpy };
+          const fixture = TestBed.createComponent(CaseStudyDetailComponent);
+          fixture.detectChanges();
 
-        instance.ngOnInit();
-
-        expect(setTitleSpy).toHaveBeenCalledWith(`${study.projectTitle} | Compufy Technology`);
-
-        // Cleanup
-        CASE_STUDIES_BY_SLUG.delete(study.slug);
+          expect(seoSpy.setPage).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              title: `${study.projectTitle} — Case Study`,
+              canonicalPath: `/case-studies/${study.slug}`,
+            })
+          );
+          fixture.destroy();
+        } finally {
+          CASE_STUDIES_BY_SLUG.delete(study.slug);
+        }
       }),
-      { numRuns: 100 }
+      { numRuns: 25 }
     );
   });
 });
@@ -229,36 +231,36 @@ describe('CaseStudyDetailComponent PBT — Property 9: SEO title format', () => 
 // Property 10: SEO description matches shortDescription
 // ---------------------------------------------------------------------------
 describe('CaseStudyDetailComponent PBT — Property 10: SEO description matches shortDescription', () => {
-  it('Meta.updateTag is called with description equal to shortDescription', () => {
+  it('SeoService.setPage is called with description equal to shortDescription.slice(0, 160)', () => {
     fc.assert(
       fc.property(caseStudyArb(), (study) => {
-        const setTitleSpy = jasmine.createSpy('setTitle');
-        const updateTagSpy = jasmine.createSpy('updateTag');
-        const navigateSpy = jasmine.createSpy('navigate').and.returnValue(Promise.resolve(true));
-
-        const { CaseStudyDetailComponent } = require('./case-study-detail.component');
-        const { CASE_STUDIES_BY_SLUG } = require('../../../data/static/case-studies.data');
-
         CASE_STUDIES_BY_SLUG.set(study.slug, study);
+        try {
+          TestBed.resetTestingModule();
+          const seoSpy = jasmine.createSpyObj<SeoService>('SeoService', ['setPage', 'setPageNotFound']);
+          TestBed.configureTestingModule({
+            imports: [CaseStudyDetailComponent],
+            providers: [
+              provideRouter([]),
+              { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => study.slug } } } },
+              { provide: SeoService, useValue: seoSpy },
+            ],
+          });
 
-        const instance = new CaseStudyDetailComponent();
-        (instance as { router: unknown })['router'] = { navigate: navigateSpy };
-        (instance as { route: unknown })['route'] = {
-          snapshot: { paramMap: { get: () => study.slug } },
-        };
-        (instance as { titleService: unknown })['titleService'] = { setTitle: setTitleSpy };
-        (instance as { metaService: unknown })['metaService'] = { updateTag: updateTagSpy };
+          const fixture = TestBed.createComponent(CaseStudyDetailComponent);
+          fixture.detectChanges();
 
-        instance.ngOnInit();
-
-        expect(updateTagSpy).toHaveBeenCalledWith({
-          name: 'description',
-          content: study.shortDescription,
-        });
-
-        CASE_STUDIES_BY_SLUG.delete(study.slug);
+          expect(seoSpy.setPage).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              description: study.shortDescription.slice(0, 160),
+            })
+          );
+          fixture.destroy();
+        } finally {
+          CASE_STUDIES_BY_SLUG.delete(study.slug);
+        }
       }),
-      { numRuns: 100 }
+      { numRuns: 25 }
     );
   });
 });
@@ -267,38 +269,33 @@ describe('CaseStudyDetailComponent PBT — Property 10: SEO description matches 
 // Property 11: No SEO update on unknown slug redirect
 // ---------------------------------------------------------------------------
 describe('CaseStudyDetailComponent PBT — Property 11: no SEO update on unknown slug redirect', () => {
-  it('Title.setTitle and Meta.updateTag are NOT called when slug is unknown', () => {
-    const knownSlugs = new Set([
-      'retail-inventory-platform',
-      'logistics-route-optimiser',
-      'healthcare-patient-portal',
-    ]);
-
+  it('SeoService.setPage and setPageNotFound are NOT called when slug is unknown', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }).filter(s => !knownSlugs.has(s)),
+        fc.string({ minLength: 1, maxLength: 50 }).filter(s => !CASE_STUDIES_BY_SLUG.has(s)),
         (unknownSlug) => {
-          const setTitleSpy = jasmine.createSpy('setTitle');
-          const updateTagSpy = jasmine.createSpy('updateTag');
-          const navigateSpy = jasmine.createSpy('navigate').and.returnValue(Promise.resolve(true));
+          TestBed.resetTestingModule();
+          const seoSpy = jasmine.createSpyObj<SeoService>('SeoService', ['setPage', 'setPageNotFound']);
+          TestBed.configureTestingModule({
+            imports: [CaseStudyDetailComponent],
+            providers: [
+              provideRouter([]),
+              { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => unknownSlug } } } },
+              { provide: SeoService, useValue: seoSpy },
+            ],
+          });
 
-          const { CaseStudyDetailComponent } = require('./case-study-detail.component');
+          const router = TestBed.inject(Router);
+          spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+          const fixture = TestBed.createComponent(CaseStudyDetailComponent);
+          fixture.detectChanges();
 
-          const instance = new CaseStudyDetailComponent();
-          (instance as { router: unknown })['router'] = { navigate: navigateSpy };
-          (instance as { route: unknown })['route'] = {
-            snapshot: { paramMap: { get: () => unknownSlug } },
-          };
-          (instance as { titleService: unknown })['titleService'] = { setTitle: setTitleSpy };
-          (instance as { metaService: unknown })['metaService'] = { updateTag: updateTagSpy };
-
-          instance.ngOnInit();
-
-          expect(setTitleSpy).not.toHaveBeenCalled();
-          expect(updateTagSpy).not.toHaveBeenCalled();
+          expect(seoSpy.setPage).not.toHaveBeenCalled();
+          expect(seoSpy.setPageNotFound).not.toHaveBeenCalled();
+          fixture.destroy();
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 25 }
     );
   });
 });

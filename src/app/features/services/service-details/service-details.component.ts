@@ -41,7 +41,7 @@ const WHY_COMPUFY = [
       <div class="min-h-screen bg-surface">
 
         <!-- Hero -->
-        <section class="relative overflow-hidden px-6 pb-16 pt-28" [@scrollReveal]>
+        <section class="relative overflow-hidden px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-20" [@scrollReveal]>
           <div class="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-brand-primary/10 blur-3xl"></div>
           <div class="pointer-events-none absolute right-1/4 top-0 h-64 w-64 rounded-full bg-brand-accent/10 blur-3xl"></div>
 
@@ -49,7 +49,7 @@ const WHY_COMPUFY = [
             <!-- Back link -->
             <button
               type="button"
-              class="mb-8 flex items-center gap-2 rounded text-sm text-slate-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              class="mb-6 inline-flex min-h-[44px] items-center gap-2 rounded text-sm text-slate-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:mb-8"
               (click)="goBack()"
             >
               <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" />
@@ -57,19 +57,21 @@ const WHY_COMPUFY = [
             </button>
 
             <!-- Category badge -->
-            <span class="mb-4 inline-block rounded-full border border-indigo-400/30 bg-brand-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-indigo-400">
-              {{ categoryLabel() }}
-            </span>
+            <div>
+              <span class="mb-4 inline-block rounded-full border border-indigo-400/30 bg-brand-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-indigo-400">
+                {{ categoryLabel() }}
+              </span>
+            </div>
 
-            <div class="flex items-start gap-6">
-              <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-primary/10 ring-1 ring-brand-primary/20">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+              <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-primary/10 ring-1 ring-brand-primary/20 sm:h-16 sm:w-16">
                 <lucide-icon [name]="service()!.iconName" [size]="28" class="text-indigo-400" aria-hidden="true" />
               </div>
               <div>
                 <h1 class="mb-4 text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
                   {{ service()!.title }}
                 </h1>
-                <p class="max-w-2xl text-lg leading-relaxed text-slate-400">
+                <p class="max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
                   {{ service()!.overview ?? service()!.description }}
                 </p>
               </div>
@@ -77,7 +79,7 @@ const WHY_COMPUFY = [
           </div>
         </section>
 
-        <div class="mx-auto max-w-4xl space-y-16 px-6 pb-24">
+        <div class="mx-auto max-w-4xl space-y-12 px-4 pb-20 sm:space-y-16 sm:px-6 sm:pb-24">
 
           <!-- Features -->
           @if (service()!.features?.length) {
@@ -140,7 +142,7 @@ const WHY_COMPUFY = [
               @for (study of caseStudies; track study.id) {
                 <a
                   [routerLink]="['/case-studies', study.slug]"
-                  class="group flex flex-col gap-2 rounded-xl border border-white/10 bg-slate-800/50 p-5 transition-colors hover:border-brand-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                  class="premium-card premium-card-hover group flex flex-col gap-2 rounded-xl border border-white/10 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                 >
                   <span class="text-xs font-medium uppercase tracking-wider text-slate-400">{{ study.clientName }}</span>
                   <h3 class="text-sm font-semibold text-white group-hover:text-indigo-400">{{ study.projectTitle }}</h3>
@@ -151,7 +153,7 @@ const WHY_COMPUFY = [
           </section>
 
           <!-- CTA -->
-          <section class="rounded-2xl border border-brand-primary/20 bg-gradient-to-br from-brand-primary/10 to-brand-secondary/10 p-10 text-center" [@scrollReveal]>
+          <section class="rounded-2xl border border-brand-primary/20 bg-gradient-to-br from-brand-primary/10 to-brand-secondary/10 p-6 text-center sm:p-10" [@scrollReveal]>
             <h2 class="mb-3 text-2xl font-bold text-white">Ready to get started?</h2>
             <p class="mx-auto mb-8 max-w-md text-slate-400">
               Tell us about your project and we'll get back to you within one business day.
