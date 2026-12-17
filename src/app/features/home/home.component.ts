@@ -23,16 +23,41 @@ import { CaseStudiesSectionComponent } from '../case-studies/case-studies-sectio
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main>
+    <div>
       <app-hero-section />
       <app-what-we-do-section />
-      <app-stats-section />
-      <app-ai-teaser-section />
-      <app-how-we-work-section />
-      <app-case-studies-section />
-      <app-partners-section />
-      <app-cta-section />
-    </main>
+      @defer (on viewport) {
+        <app-stats-section />
+      } @placeholder {
+        <div class="bg-surface-card" style="min-height:192px" aria-hidden="true"></div>
+      }
+      @defer (on viewport) {
+        <app-ai-teaser-section />
+      } @placeholder {
+        <div class="bg-surface" style="min-height:552px" aria-hidden="true"></div>
+      }
+      @defer (on viewport) {
+        <app-how-we-work-section />
+      } @placeholder {
+        <div class="bg-surface" style="min-height:520px" aria-hidden="true"></div>
+      }
+      @defer (on viewport) {
+        <app-case-studies-section />
+      } @placeholder {
+        <div class="bg-surface" style="min-height:540px" aria-hidden="true"></div>
+      }
+      <!-- TODO: Add client testimonials section once verified client quotes and attributions are available -->
+      @defer (on viewport) {
+        <app-partners-section />
+      } @placeholder {
+        <div class="bg-surface" style="min-height:420px" aria-hidden="true"></div>
+      }
+      @defer (on viewport) {
+        <app-cta-section />
+      } @placeholder {
+        <div class="bg-surface" style="min-height:400px" aria-hidden="true"></div>
+      }
+    </div>
   `,
 })
 export class HomeComponent {}

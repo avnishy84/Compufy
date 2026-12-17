@@ -23,11 +23,11 @@ export class ButtonComponent {
   type = input<'button' | 'submit' | 'reset'>('button');
 
   buttonClasses() {
-    const base = 'inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+    const base = 'inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 disabled:cursor-not-allowed';
     const variants = {
-      primary: 'bg-brand-primary hover:bg-brand-secondary text-white focus:ring-brand-primary',
-      secondary: 'bg-brand-secondary hover:bg-brand-primary text-white focus:ring-brand-secondary',
-      outline: 'border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-white focus:ring-brand-primary',
+      primary: 'bg-indigo-600 hover:bg-indigo-500 text-white focus-visible:ring-indigo-400',
+      secondary: 'bg-violet-700 hover:bg-violet-600 text-white focus-visible:ring-violet-400',
+      outline: 'border border-indigo-400 text-indigo-400 hover:bg-indigo-600 hover:border-indigo-600 hover:text-white focus-visible:ring-indigo-400',
     };
     const sizes = {
       sm: 'px-3 py-1.5 text-sm',

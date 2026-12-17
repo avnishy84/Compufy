@@ -30,7 +30,7 @@ interface WorkflowStep {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="min-h-screen bg-surface">
+    <div class="min-h-screen bg-surface">
 
       <!-- Background blobs -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
@@ -196,8 +196,8 @@ interface WorkflowStep {
             <div class="grid gap-4 sm:grid-cols-3">
               @for (agent of agents; track agent.name) {
                 <div class="rounded-xl border border-white/10 bg-surface-card p-5">
-                  <p class="mb-1 text-xs font-semibold uppercase tracking-widest text-brand-primary">{{ agent.role }}</p>
-                  <h4 class="mb-2 text-base font-bold text-white">{{ agent.name }}</h4>
+                  <p class="mb-1 text-xs font-semibold uppercase tracking-widest text-indigo-400">{{ agent.role }}</p>
+                  <h3 class="mb-2 text-base font-bold text-white">{{ agent.name }}</h3>
                   <p class="text-sm leading-relaxed text-slate-400">{{ agent.description }}</p>
                 </div>
               }
@@ -217,7 +217,7 @@ interface WorkflowStep {
               <div class="rounded-2xl border border-white/10 bg-surface-card p-6 text-center">
                 <p class="mb-1 text-3xl font-extrabold text-brand-accent">{{ outcome.value }}</p>
                 <p class="text-sm font-semibold text-white">{{ outcome.label }}</p>
-                <p class="mt-1 text-xs text-slate-500">{{ outcome.detail }}</p>
+                <p class="mt-1 text-xs text-slate-400">{{ outcome.detail }}</p>
               </div>
             }
           </div>
@@ -230,7 +230,7 @@ interface WorkflowStep {
             <p class="mb-6 text-slate-400">Let's talk about how we can bring intelligent automation to your next build.</p>
             <a
               routerLink="/contact"
-              class="inline-block rounded-xl bg-brand-accent px-8 py-3 text-sm font-semibold text-slate-900 transition-opacity hover:opacity-90"
+              class="inline-block rounded-xl bg-brand-accent px-8 py-3 text-sm font-semibold text-slate-900 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               Start a Conversation
             </a>
@@ -238,7 +238,7 @@ interface WorkflowStep {
         </section>
 
       </div>
-    </main>
+    </div>
   `,
 })
 export class AiApproachComponent implements AfterViewInit, OnDestroy {
@@ -247,16 +247,30 @@ export class AiApproachComponent implements AfterViewInit, OnDestroy {
   private animId = 0;
   private frame = 0;
   private nodes: Array<{ x: number; y: number; vx: number; vy: number; r: number; p: number; ps: number }> = [];
+  private resizeHandler?: () => void;
+  private io?: IntersectionObserver;
+  private isVisible = true;
+  private reducedMotion = false;
+  private ctx: CanvasRenderingContext2D | null = null;
 
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;
     const canvas = this.canvasRef.nativeElement;
     const section = canvas.parentElement!;
+    this.ctx = canvas.getContext('2d');
+    if (!this.ctx) return;
+
+    this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
     // Set canvas pixel dimensions to match the rendered section
     const sync = () => {
       canvas.width = section.offsetWidth;
       canvas.height = section.offsetHeight;
+      if (this.reducedMotion && this.ctx) {
+        this.drawFrame(this.ctx, canvas, false);
+      }
     };
+    this.resizeHandler = sync;
     sync();
     // Seed nodes after we have real dimensions
     this.nodes = Array.from({ length: 45 }, () => ({
@@ -269,87 +283,130 @@ export class AiApproachComponent implements AfterViewInit, OnDestroy {
       ps: 0.02 + Math.random() * 0.02,
     }));
     window.addEventListener('resize', sync);
-    this.loop(canvas.getContext('2d')!, canvas);
+
+    if (this.reducedMotion) {
+      this.drawFrame(this.ctx, canvas, false);
+      return;
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries[0]?.isIntersecting ?? true;
+          if (visible && !this.isVisible) {
+            this.isVisible = true;
+            this.startLoop();
+          } else if (!visible) {
+            this.isVisible = false;
+          }
+        },
+        { threshold: 0.05 }
+      );
+      this.io.observe(section);
+    }
+
+    this.startLoop();
   }
 
   ngOnDestroy(): void {
-    cancelAnimationFrame(this.animId);
+    if (!this.isBrowser) return;
+    if (this.animId) {
+      cancelAnimationFrame(this.animId);
+      this.animId = 0;
+    }
+    this.io?.disconnect();
+    if (this.resizeHandler) {
+      window.removeEventListener('resize', this.resizeHandler);
+    }
   }
 
-  private loop(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
-    const MAX = 140;
+  private startLoop(): void {
+    if (this.animId || !this.ctx || this.reducedMotion) return;
+    const canvas = this.canvasRef.nativeElement;
+    const ctx = this.ctx;
     const tick = () => {
+      if (!this.isVisible) {
+        this.animId = 0;
+        return;
+      }
       this.animId = requestAnimationFrame(tick);
-      const { width: W, height: H } = canvas;
-      ctx.clearRect(0, 0, W, H);
-      this.frame++;
+      this.drawFrame(ctx, canvas, true);
+    };
+    this.animId = requestAnimationFrame(tick);
+  }
 
+  private drawFrame(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, animate: boolean): void {
+    const MAX = 140;
+    const { width: W, height: H } = canvas;
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+    if (animate) {
+      this.frame++;
       for (const n of this.nodes) {
         n.x += n.vx; n.y += n.vy; n.p += n.ps;
         if (n.x < 0 || n.x > W) n.vx *= -1;
         if (n.y < 0 || n.y > H) n.vy *= -1;
       }
+    }
 
-      // Edges
+    // Edges
+    for (let i = 0; i < this.nodes.length; i++) {
+      for (let j = i + 1; j < this.nodes.length; j++) {
+        const a = this.nodes[i], b = this.nodes[j];
+        const d = Math.hypot(b.x - a.x, b.y - a.y);
+        if (d < MAX) {
+          const alpha = (1 - d / MAX) * 0.35;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(34,211,238,${alpha})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Nodes with glow
+    for (const n of this.nodes) {
+      const glow = 0.6 + 0.4 * Math.sin(n.p);
+      const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5 * glow);
+      g.addColorStop(0, `rgba(34,211,238,${0.6 * glow})`);
+      g.addColorStop(1, 'rgba(34,211,238,0)');
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * 5 * glow, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * glow, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(34,211,238,${0.95 * glow})`;
+      ctx.fill();
+    }
+
+    // Travelling signal every 60 frames
+    if (animate && this.frame % 60 === 0) {
+      const pairs: Array<[typeof this.nodes[0], typeof this.nodes[0]]> = [];
       for (let i = 0; i < this.nodes.length; i++) {
         for (let j = i + 1; j < this.nodes.length; j++) {
-          const a = this.nodes[i], b = this.nodes[j];
-          const d = Math.hypot(b.x - a.x, b.y - a.y);
-          if (d < MAX) {
-            const alpha = (1 - d / MAX) * 0.35;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(34,211,238,${alpha})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
+          if (Math.hypot(this.nodes[j].x - this.nodes[i].x, this.nodes[j].y - this.nodes[i].y) < MAX) {
+            pairs.push([this.nodes[i], this.nodes[j]]);
           }
         }
       }
-
-      // Nodes with glow
-      for (const n of this.nodes) {
-        const glow = 0.6 + 0.4 * Math.sin(n.p);
-        const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5 * glow);
-        g.addColorStop(0, `rgba(34,211,238,${0.6 * glow})`);
-        g.addColorStop(1, 'rgba(34,211,238,0)');
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 5 * glow, 0, Math.PI * 2);
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * glow, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34,211,238,${0.95 * glow})`;
-        ctx.fill();
+      if (pairs.length) {
+        const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+        let t = 0;
+        const pulse = () => {
+          t += 0.04;
+          if (t > 1 || !this.isVisible) return;
+          requestAnimationFrame(pulse);
+          ctx.beginPath();
+          ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(99,102,241,0.9)';
+          ctx.fill();
+        };
+        pulse();
       }
-
-      // Travelling signal every 60 frames
-      if (this.frame % 60 === 0) {
-        const pairs: Array<[typeof this.nodes[0], typeof this.nodes[0]]> = [];
-        for (let i = 0; i < this.nodes.length; i++) {
-          for (let j = i + 1; j < this.nodes.length; j++) {
-            if (Math.hypot(this.nodes[j].x - this.nodes[i].x, this.nodes[j].y - this.nodes[i].y) < MAX) {
-              pairs.push([this.nodes[i], this.nodes[j]]);
-            }
-          }
-        }
-        if (pairs.length) {
-          const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
-          let t = 0;
-          const pulse = () => {
-            t += 0.04;
-            if (t > 1) return;
-            requestAnimationFrame(pulse);
-            ctx.beginPath();
-            ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 4, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(99,102,241,0.9)';
-            ctx.fill();
-          };
-          pulse();
-        }
-      }
-    };
-    tick();
+    }
   }
 
   readonly pillars: AiPillar[] = [

@@ -1,9 +1,10 @@
 import {
-  Component, ChangeDetectionStrategy, OnDestroy,
+  Component, ChangeDetectionStrategy, OnInit, OnDestroy,
   AfterViewInit, ElementRef, ViewChild, inject, PLATFORM_ID
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { SeoService } from '../../core/seo.service';
 
 interface Particle {
   x: number;
@@ -20,7 +21,7 @@ interface Particle {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-16 overflow-hidden">
+    <div class="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-16 overflow-hidden">
 
       <!-- 404 heading -->
       <p class="mb-1 text-sm font-semibold uppercase tracking-widest text-brand-accent">Page not found</p>
@@ -35,10 +36,12 @@ interface Particle {
           #gameCanvas
           width="600"
           height="200"
+          role="img"
+          aria-label="Interactive retro runner mini-game canvas. Press Space or Up arrow, or tap the canvas, to jump."
           class="rounded-xl border border-white/10 bg-slate-900 block max-w-full"
           style="image-rendering: pixelated;"
         ></canvas>
-        <p class="mt-2 text-center text-xs text-slate-500">
+        <p class="mt-2 text-center text-xs text-slate-400">
           Press <kbd class="rounded bg-slate-700 px-1.5 py-0.5 text-slate-300">Space</kbd> or
           <kbd class="rounded bg-slate-700 px-1.5 py-0.5 text-slate-300">↑</kbd> to jump
           &nbsp;·&nbsp; tap canvas on mobile
@@ -47,16 +50,17 @@ interface Particle {
 
       <a
         routerLink="/"
-        class="inline-flex items-center gap-2 rounded-xl bg-brand-primary/10 px-6 py-3 text-sm font-medium text-brand-accent transition-colors hover:bg-brand-primary/20"
+        class="inline-flex items-center gap-2 rounded-xl bg-brand-primary/10 px-6 py-3 text-sm font-medium text-brand-accent transition-colors hover:bg-brand-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
       >
         ← Back to Home
       </a>
-    </main>
+    </div>
   `,
 })
-export class NotFoundComponent implements AfterViewInit, OnDestroy {
+export class NotFoundComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('gameCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
+  private readonly seo = inject(SeoService);
   private readonly isBrowser: boolean;
   private raf = 0;
 
@@ -85,6 +89,10 @@ export class NotFoundComponent implements AfterViewInit, OnDestroy {
 
   constructor() {
     this.isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  }
+
+  ngOnInit(): void {
+    this.seo.setPageNotFound('Page Not Found');
   }
 
   ngAfterViewInit(): void {

@@ -1,9 +1,7 @@
 import { ApplicationConfig, ErrorHandler, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { AppErrorHandler } from './core/app-error-handler';
-import { httpErrorInterceptor } from './core/http-error.interceptor';
 import { LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   Cloud, TrendingUp, Lightbulb, ArrowRight, ArrowLeft,
@@ -16,7 +14,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-    provideHttpClient(withFetch(), withInterceptors([httpErrorInterceptor])),
     { provide: ErrorHandler, useClass: AppErrorHandler },
     {
       provide: LUCIDE_ICONS,

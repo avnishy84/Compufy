@@ -1,9 +1,9 @@
 import { Component, ChangeDetectionStrategy, signal, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
 import { CLIENT_PROJECTS_BY_SLUG } from '../../../data/static/client-projects.data';
 import { ClientProject } from '../../../data/models/client-project.model';
+import { SeoService } from '../../../core/seo.service';
 
 @Component({
   selector: 'app-client-project-detail',
@@ -12,11 +12,11 @@ import { ClientProject } from '../../../data/models/client-project.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (project(); as p) {
-      <main class="min-h-screen bg-surface px-6 py-20">
+      <div class="min-h-screen bg-surface px-6 py-20">
         <div class="mx-auto max-w-4xl">
 
           <!-- Back -->
-          <a routerLink="/" class="mb-10 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-brand-accent transition-colors duration-200">
+          <a routerLink="/" class="mb-10 inline-flex items-center gap-2 rounded text-sm text-slate-400 hover:text-brand-accent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
             ← Back to home
           </a>
 
@@ -24,7 +24,7 @@ import { ClientProject } from '../../../data/models/client-project.model';
           <header class="mb-12">
             <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-primary/30 to-brand-accent/20 text-base font-bold text-brand-accent overflow-hidden" style="background: white;">
               @if (p.logoUrl) {
-                <img [src]="p.logoUrl" [alt]="p.name + ' logo'" class="h-full w-full object-contain p-2" />
+                <img [src]="p.logoUrl" [alt]="p.name + ' logo'" width="40" height="40" decoding="async" class="h-full w-full object-contain p-2" />
               } @else {
                 {{ p.initials }}
               }
@@ -133,7 +133,7 @@ import { ClientProject } from '../../../data/models/client-project.model';
                   [href]="p.liveDemoUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                  class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                 >
                   Open Live Demo →
                 </a>
@@ -146,15 +146,14 @@ import { ClientProject } from '../../../data/models/client-project.model';
 
           </div>
         </div>
-      </main>
+      </div>
     }
   `,
 })
 export class ClientProjectDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly titleService = inject(Title);
-  private readonly metaService = inject(Meta);
+  private readonly seo = inject(SeoService);
 
   readonly project = signal<ClientProject | null>(null);
 
@@ -168,7 +167,22 @@ export class ClientProjectDetailComponent implements OnInit {
     }
 
     this.project.set(found);
-    this.titleService.setTitle(`${found.name} | Compufy Technology`);
-    this.metaService.updateTag({ name: 'description', content: found.tagline });
+    this.seo.setPage({
+      title: `${found.name} — Client Project`,
+      description: found.tagline.slice(0, 160),
+      canonicalPath: `/clients/${found.slug}`,
+      ogType: 'article',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CreativeWork',
+        name: found.name,
+        description: found.tagline,
+        url: `https://compufytech.web.app/clients/${found.slug}`,
+        creator: {
+          '@type': 'ProfessionalService',
+          name: 'Compufy Technology',
+        },
+      },
+    });
   }
 }

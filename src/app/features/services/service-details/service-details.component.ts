@@ -1,9 +1,11 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { SERVICES_BY_SLUG } from '../../../data/static/services.data';
+import { CASE_STUDIES_DATA } from '../../../data/static/case-studies.data';
 import { scrollReveal } from '../../../shared/animations/animations';
+import { SeoService } from '../../../core/seo.service';
 
 const WHY_COMPUFY = [
   {
@@ -31,12 +33,12 @@ const WHY_COMPUFY = [
 @Component({
   selector: 'app-service-details',
   standalone: true,
-  imports: [LucideAngularModule, ButtonComponent],
+  imports: [LucideAngularModule, ButtonComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [scrollReveal],
   template: `
     @if (service()) {
-      <main class="min-h-screen bg-surface">
+      <div class="min-h-screen bg-surface">
 
         <!-- Hero -->
         <section class="relative overflow-hidden px-6 pb-16 pt-28" [@scrollReveal]>
@@ -46,21 +48,22 @@ const WHY_COMPUFY = [
           <div class="relative mx-auto max-w-4xl">
             <!-- Back link -->
             <button
-              class="mb-8 flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-white"
+              type="button"
+              class="mb-8 flex items-center gap-2 rounded text-sm text-slate-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               (click)="goBack()"
             >
-              <lucide-icon name="arrow-left" [size]="16" />
+              <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" />
               Back to Services
             </button>
 
             <!-- Category badge -->
-            <span class="mb-4 inline-block rounded-full border border-brand-primary/30 bg-brand-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-brand-primary">
+            <span class="mb-4 inline-block rounded-full border border-indigo-400/30 bg-brand-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-indigo-400">
               {{ categoryLabel() }}
             </span>
 
             <div class="flex items-start gap-6">
               <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-primary/10 ring-1 ring-brand-primary/20">
-                <lucide-icon [name]="service()!.iconName" [size]="28" class="text-brand-primary" />
+                <lucide-icon [name]="service()!.iconName" [size]="28" class="text-indigo-400" aria-hidden="true" />
               </div>
               <div>
                 <h1 class="mb-4 text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
@@ -130,6 +133,23 @@ const WHY_COMPUFY = [
             </section>
           }
 
+          <!-- Related Case Studies -->
+          <section [@scrollReveal]>
+            <h2 class="mb-6 text-2xl font-bold text-white">Related Case Studies</h2>
+            <div class="grid gap-4 sm:grid-cols-3">
+              @for (study of caseStudies; track study.id) {
+                <a
+                  [routerLink]="['/case-studies', study.slug]"
+                  class="group flex flex-col gap-2 rounded-xl border border-white/10 bg-slate-800/50 p-5 transition-colors hover:border-brand-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                >
+                  <span class="text-xs font-medium uppercase tracking-wider text-slate-400">{{ study.clientName }}</span>
+                  <h3 class="text-sm font-semibold text-white group-hover:text-indigo-400">{{ study.projectTitle }}</h3>
+                  <span class="mt-auto pt-2 text-xs font-medium text-indigo-400">Read Case Study →</span>
+                </a>
+              }
+            </div>
+          </section>
+
           <!-- CTA -->
           <section class="rounded-2xl border border-brand-primary/20 bg-gradient-to-br from-brand-primary/10 to-brand-secondary/10 p-10 text-center" [@scrollReveal]>
             <h2 class="mb-3 text-2xl font-bold text-white">Ready to get started?</h2>
@@ -147,23 +167,25 @@ const WHY_COMPUFY = [
           </section>
 
         </div>
-      </main>
+      </div>
     } @else {
       <!-- 404 state -->
-      <main class="flex min-h-screen flex-col items-center justify-center gap-6 bg-surface px-6 text-center">
-        <lucide-icon name="search-x" [size]="48" class="text-slate-600" />
+      <div class="flex min-h-screen flex-col items-center justify-center gap-6 bg-surface px-6 text-center">
+        <lucide-icon name="search-x" [size]="48" class="text-slate-400" aria-hidden="true" />
         <h1 class="text-2xl font-bold text-white">Service not found</h1>
         <p class="text-slate-400">The service you're looking for doesn't exist or may have moved.</p>
         <app-button variant="primary" (click)="goBack()">Back to Services</app-button>
-      </main>
+      </div>
     }
   `,
 })
-export class ServiceDetailsComponent {
+export class ServiceDetailsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly seo = inject(SeoService);
 
   readonly whyCompufy = WHY_COMPUFY;
+  readonly caseStudies = CASE_STUDIES_DATA;
 
   // Read synchronously from snapshot so OnPush sees the value immediately
   private readonly slug = signal(this.route.snapshot.paramMap.get('id') ?? '');
@@ -173,6 +195,30 @@ export class ServiceDetailsComponent {
   readonly categoryLabel = signal(
     (this.service()?.category ?? '').replace(/-/g, ' ')
   );
+
+  ngOnInit(): void {
+    const svc = this.service();
+    if (!svc) {
+      this.seo.setPageNotFound('Service Not Found');
+      return;
+    }
+    this.seo.setPage({
+      title: svc.title,
+      description: (svc.overview ?? svc.description).slice(0, 160),
+      canonicalPath: `/services/${svc.slug}`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: svc.title,
+        description: svc.overview ?? svc.description,
+        url: `https://compufytech.web.app/services/${svc.slug}`,
+        provider: {
+          '@type': 'ProfessionalService',
+          name: 'Compufy Technology',
+        },
+      },
+    });
+  }
 
   goBack(): void {
     this.router.navigate(['/services']);

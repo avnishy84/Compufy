@@ -11,8 +11,8 @@ import { successFade } from '../../../shared/animations/animations';
       class="flex flex-col items-center gap-4 rounded-xl border border-green-500/30 bg-green-900/20 p-8 text-center"
       [@successFade]
     >
-      <div class="flex h-16 w-16 items-center justify-center rounded-full bg-green-500/20 text-green-400 text-3xl">✓</div>
-      <h3 class="text-xl font-semibold text-white">Message Sent!</h3>
+      <div class="flex h-16 w-16 items-center justify-center rounded-full bg-green-500/20 text-green-400 text-3xl" aria-hidden="true">✓</div>
+      <h2 class="text-xl font-semibold text-white">Message Sent!</h2>
       <p class="text-slate-400">Thank you for reaching out. We'll get back to you shortly.</p>
     </div>
   `,

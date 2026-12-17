@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 interface Partner {
   name: string;
@@ -17,13 +18,13 @@ const PARTNERS: Partner[] = [
   {
     name: 'AWS Partner Network',
     description: 'Advanced Consulting Partner for AWS',
-    logoUrl: '/aws.png',
+    logoUrl: '/aws.webp',
     bgClass: 'from-orange-500/10 to-yellow-500/5',
   },
   {
     name: 'Firebase',
     description: 'Certified Firebase & Google Cloud integration partner',
-    logoUrl: '/firebase.png',
+    logoUrl: '/firebase.webp',
     bgClass: 'from-yellow-500/10 to-orange-500/5',
   },
   {
@@ -37,7 +38,7 @@ const PARTNERS: Partner[] = [
 @Component({
   selector: 'app-partners-section',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="bg-surface px-6 py-20">
@@ -61,11 +62,11 @@ const PARTNERS: Partner[] = [
           </div>
 
           <a
-            href="/contact"
-            class="inline-flex items-center gap-2 self-start rounded-xl border border-brand-primary/30 bg-brand-primary/10 px-5 py-2.5 text-sm font-medium text-brand-accent transition-all hover:bg-brand-primary/20 sm:self-auto"
+            routerLink="/contact"
+            class="inline-flex items-center gap-2 self-start rounded-xl border border-brand-primary/30 bg-brand-primary/10 px-5 py-2.5 text-sm font-medium text-brand-accent transition-all hover:bg-brand-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:self-auto"
           >
             Partner with us
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </a>
@@ -85,7 +86,11 @@ const PARTNERS: Partner[] = [
                   <img
                     [src]="partner.logoUrl"
                     [alt]="partner.name + ' logo'"
-                    class="h-24 max-w-[140px] object-contain"
+                    width="140"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
+                    class="max-h-12 w-auto max-w-[140px] object-contain"
                   />
                 </div>
 

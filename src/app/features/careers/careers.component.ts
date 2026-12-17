@@ -18,7 +18,7 @@ interface CareersFormControls {
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="min-h-screen bg-surface">
+    <div class="min-h-screen bg-surface">
 
       <!-- Background blobs -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
@@ -31,7 +31,7 @@ interface CareersFormControls {
 
         <!-- Hero -->
         <section class="mb-20 text-center">
-          <span class="mb-4 inline-block rounded-full border border-brand-primary/30 bg-brand-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-brand-primary">
+          <span class="mb-4 inline-block rounded-full border border-indigo-400/30 bg-brand-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-indigo-400">
             Careers
           </span>
           <h1 class="mb-5 text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-6xl">
@@ -116,12 +116,13 @@ interface CareersFormControls {
                     id="fullName"
                     type="text"
                     formControlName="fullName"
-                    aria-describedby="fullName-error"
-                    class="w-full rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/50"
+                    [attr.aria-invalid]="applicationForm.controls.fullName.invalid && applicationForm.controls.fullName.touched ? 'true' : null"
+                    [attr.aria-describedby]="applicationForm.controls.fullName.invalid && applicationForm.controls.fullName.touched ? 'fullName-error' : null"
+                    class="w-full rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-white placeholder-slate-400 outline-none transition focus:border-brand-primary/50 focus:ring-2 focus:ring-indigo-400"
                     placeholder="Your full name"
                   />
                   @if (applicationForm.controls.fullName.invalid && applicationForm.controls.fullName.touched) {
-                    <p id="fullName-error" class="mt-1.5 text-xs text-red-400">
+                    <p id="fullName-error" class="mt-1.5 text-xs text-red-400" role="alert">
                       @if (applicationForm.controls.fullName.hasError('required')) {
                         Full name is required
                       } @else if (applicationForm.controls.fullName.hasError('minLengthTrimmed')) {
@@ -138,12 +139,13 @@ interface CareersFormControls {
                     id="email"
                     type="email"
                     formControlName="email"
-                    aria-describedby="email-error"
-                    class="w-full rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/50"
+                    [attr.aria-invalid]="applicationForm.controls.email.invalid && applicationForm.controls.email.touched ? 'true' : null"
+                    [attr.aria-describedby]="applicationForm.controls.email.invalid && applicationForm.controls.email.touched ? 'email-error' : null"
+                    class="w-full rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-white placeholder-slate-400 outline-none transition focus:border-brand-primary/50 focus:ring-2 focus:ring-indigo-400"
                     placeholder="your@email.com"
                   />
                   @if (applicationForm.controls.email.invalid && applicationForm.controls.email.touched) {
-                    <p id="email-error" class="mt-1.5 text-xs text-red-400">
+                    <p id="email-error" class="mt-1.5 text-xs text-red-400" role="alert">
                       @if (applicationForm.controls.email.hasError('required')) {
                         Email address is required
                       } @else if (applicationForm.controls.email.hasError('email')) {
@@ -160,12 +162,13 @@ interface CareersFormControls {
                     id="designation"
                     type="text"
                     formControlName="designation"
-                    aria-describedby="designation-error"
-                    class="w-full rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/50"
+                    [attr.aria-invalid]="applicationForm.controls.designation.invalid && applicationForm.controls.designation.touched ? 'true' : null"
+                    [attr.aria-describedby]="applicationForm.controls.designation.invalid && applicationForm.controls.designation.touched ? 'designation-error' : null"
+                    class="w-full rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-white placeholder-slate-400 outline-none transition focus:border-brand-primary/50 focus:ring-2 focus:ring-indigo-400"
                     placeholder="e.g. Frontend Engineer"
                   />
                   @if (applicationForm.controls.designation.invalid && applicationForm.controls.designation.touched) {
-                    <p id="designation-error" class="mt-1.5 text-xs text-red-400">
+                    <p id="designation-error" class="mt-1.5 text-xs text-red-400" role="alert">
                       Designation is required
                     </p>
                   }
@@ -178,14 +181,15 @@ interface CareersFormControls {
                     id="yearsOfExperience"
                     type="number"
                     formControlName="yearsOfExperience"
-                    aria-describedby="yearsOfExperience-error"
-                    class="w-full rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/50"
+                    [attr.aria-invalid]="applicationForm.controls.yearsOfExperience.invalid && applicationForm.controls.yearsOfExperience.touched ? 'true' : null"
+                    [attr.aria-describedby]="applicationForm.controls.yearsOfExperience.invalid && applicationForm.controls.yearsOfExperience.touched ? 'yearsOfExperience-error' : null"
+                    class="w-full rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-white placeholder-slate-400 outline-none transition focus:border-brand-primary/50 focus:ring-2 focus:ring-indigo-400"
                     placeholder="0"
                     min="0"
                     max="50"
                   />
                   @if (applicationForm.controls.yearsOfExperience.invalid && applicationForm.controls.yearsOfExperience.touched) {
-                    <p id="yearsOfExperience-error" class="mt-1.5 text-xs text-red-400">
+                    <p id="yearsOfExperience-error" class="mt-1.5 text-xs text-red-400" role="alert">
                       @if (applicationForm.controls.yearsOfExperience.hasError('required')) {
                         Years of experience is required
                       } @else {
@@ -199,7 +203,7 @@ interface CareersFormControls {
                   type="submit"
                   [disabled]="submitting()"
                   aria-label="Submit job application"
-                  class="w-full rounded-xl bg-brand-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  class="w-full rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {{ submitting() ? 'Submitting…' : 'Submit Application' }}
                 </button>
@@ -209,7 +213,7 @@ interface CareersFormControls {
         </section>
 
       </div>
-    </main>
+    </div>
   `,
 })
 export class CareersComponent {

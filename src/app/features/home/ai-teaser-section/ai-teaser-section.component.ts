@@ -53,7 +53,7 @@ import { RouterLink } from '@angular/router';
             </div>
 
             <a routerLink="/ai-approach"
-               class="inline-flex items-center gap-2 rounded-xl border border-brand-accent/30 bg-brand-accent/10 px-6 py-3 text-sm font-semibold text-brand-accent transition-all hover:bg-brand-accent/20 hover:shadow-[0_0_20px_rgba(34,211,238,0.2)]">
+               class="inline-flex items-center gap-2 rounded-xl border border-brand-accent/30 bg-brand-accent/10 px-6 py-3 text-sm font-semibold text-brand-accent transition-all hover:bg-brand-accent/20 hover:shadow-[0_0_20px_rgba(34,211,238,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
               Explore Our AI Approach
               <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
@@ -89,6 +89,11 @@ export class AiTeaserSectionComponent implements AfterViewInit, OnDestroy {
   private animId = 0;
   private frame = 0;
   private nodes: Array<{ x: number; y: number; vx: number; vy: number; r: number; p: number; ps: number }> = [];
+  private resizeHandler?: () => void;
+  private io?: IntersectionObserver;
+  private isVisible = true;
+  private reducedMotion = false;
+  private ctx: CanvasRenderingContext2D | null = null;
 
   readonly pills = ['LLM Code Agents', 'Auto Test Gen', 'CI Neural Review', 'Anomaly Detection', 'Sprint AI'];
 
@@ -96,11 +101,19 @@ export class AiTeaserSectionComponent implements AfterViewInit, OnDestroy {
     if (!this.isBrowser) return;
     const canvas = this.canvasRef.nativeElement;
     const container = canvas.parentElement!;
+    this.ctx = canvas.getContext('2d');
+    if (!this.ctx) return;
+
+    this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     const sync = () => {
       canvas.width  = container.offsetWidth;
       canvas.height = container.offsetHeight;
+      if (this.reducedMotion && this.ctx) {
+        this.drawFrame(this.ctx, canvas, false);
+      }
     };
+    this.resizeHandler = sync;
     sync();
 
     this.nodes = Array.from({ length: 32 }, () => ({
@@ -114,87 +127,129 @@ export class AiTeaserSectionComponent implements AfterViewInit, OnDestroy {
     }));
 
     window.addEventListener('resize', sync);
-    this.loop(canvas.getContext('2d')!, canvas);
+
+    if (this.reducedMotion) {
+      this.drawFrame(this.ctx, canvas, false);
+      return;
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries[0]?.isIntersecting ?? true;
+          if (visible && !this.isVisible) {
+            this.isVisible = true;
+            this.startLoop();
+          } else if (!visible) {
+            this.isVisible = false;
+          }
+        },
+        { threshold: 0.05 }
+      );
+      this.io.observe(container);
+    }
+
+    this.startLoop();
   }
 
   ngOnDestroy(): void {
-    cancelAnimationFrame(this.animId);
+    if (!this.isBrowser) return;
+    if (this.animId) {
+      cancelAnimationFrame(this.animId);
+      this.animId = 0;
+    }
+    this.io?.disconnect();
+    if (this.resizeHandler) {
+      window.removeEventListener('resize', this.resizeHandler);
+    }
   }
 
-  private loop(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
-    const MAX = 130;
+  private startLoop(): void {
+    if (this.animId || !this.ctx || this.reducedMotion) return;
+    const canvas = this.canvasRef.nativeElement;
+    const ctx = this.ctx;
     const tick = () => {
+      if (!this.isVisible) {
+        this.animId = 0;
+        return;
+      }
       this.animId = requestAnimationFrame(tick);
-      const { width: W, height: H } = canvas;
-      if (!W || !H) return;
-      ctx.clearRect(0, 0, W, H);
-      this.frame++;
+      this.drawFrame(ctx, canvas, true);
+    };
+    this.animId = requestAnimationFrame(tick);
+  }
 
+  private drawFrame(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, animate: boolean): void {
+    const MAX = 130;
+    const { width: W, height: H } = canvas;
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+    if (animate) {
+      this.frame++;
       for (const n of this.nodes) {
         n.x += n.vx; n.y += n.vy; n.p += n.ps;
         if (n.x < 0 || n.x > W) n.vx *= -1;
         if (n.y < 0 || n.y > H) n.vy *= -1;
       }
+    }
 
-      // Edges
+    // Edges
+    for (let i = 0; i < this.nodes.length; i++) {
+      for (let j = i + 1; j < this.nodes.length; j++) {
+        const a = this.nodes[i], b = this.nodes[j];
+        const d = Math.hypot(b.x - a.x, b.y - a.y);
+        if (d < MAX) {
+          const alpha = (1 - d / MAX) * 0.3;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(34,211,238,${alpha})`;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Nodes
+    for (const n of this.nodes) {
+      const glow = 0.55 + 0.45 * Math.sin(n.p);
+      const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5 * glow);
+      g.addColorStop(0, `rgba(34,211,238,${0.55 * glow})`);
+      g.addColorStop(1, 'rgba(34,211,238,0)');
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * 5 * glow, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * glow, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(34,211,238,${0.9 * glow})`;
+      ctx.fill();
+    }
+
+    // Signal pulse every 55 frames
+    if (animate && this.frame % 55 === 0) {
+      const pairs: Array<[typeof this.nodes[0], typeof this.nodes[0]]> = [];
       for (let i = 0; i < this.nodes.length; i++) {
         for (let j = i + 1; j < this.nodes.length; j++) {
-          const a = this.nodes[i], b = this.nodes[j];
-          const d = Math.hypot(b.x - a.x, b.y - a.y);
-          if (d < MAX) {
-            const alpha = (1 - d / MAX) * 0.3;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(34,211,238,${alpha})`;
-            ctx.lineWidth = 0.7;
-            ctx.stroke();
+          if (Math.hypot(this.nodes[j].x - this.nodes[i].x, this.nodes[j].y - this.nodes[i].y) < MAX) {
+            pairs.push([this.nodes[i], this.nodes[j]]);
           }
         }
       }
-
-      // Nodes
-      for (const n of this.nodes) {
-        const glow = 0.55 + 0.45 * Math.sin(n.p);
-        const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5 * glow);
-        g.addColorStop(0, `rgba(34,211,238,${0.55 * glow})`);
-        g.addColorStop(1, 'rgba(34,211,238,0)');
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 5 * glow, 0, Math.PI * 2);
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * glow, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34,211,238,${0.9 * glow})`;
-        ctx.fill();
+      if (pairs.length) {
+        const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+        let t = 0;
+        const pulse = () => {
+          t += 0.045;
+          if (t > 1 || !this.isVisible) return;
+          requestAnimationFrame(pulse);
+          ctx.beginPath();
+          ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(99,102,241,0.95)';
+          ctx.fill();
+        };
+        pulse();
       }
-
-      // Signal pulse every 55 frames
-      if (this.frame % 55 === 0) {
-        const pairs: Array<[typeof this.nodes[0], typeof this.nodes[0]]> = [];
-        for (let i = 0; i < this.nodes.length; i++) {
-          for (let j = i + 1; j < this.nodes.length; j++) {
-            if (Math.hypot(this.nodes[j].x - this.nodes[i].x, this.nodes[j].y - this.nodes[i].y) < MAX) {
-              pairs.push([this.nodes[i], this.nodes[j]]);
-            }
-          }
-        }
-        if (pairs.length) {
-          const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
-          let t = 0;
-          const pulse = () => {
-            t += 0.045;
-            if (t > 1) return;
-            requestAnimationFrame(pulse);
-            ctx.beginPath();
-            ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 4, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(99,102,241,0.95)';
-            ctx.fill();
-          };
-          pulse();
-        }
-      }
-    };
-    tick();
+    }
   }
 }
