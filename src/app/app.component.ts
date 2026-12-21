@@ -57,7 +57,7 @@ import { SeoService } from './core/seo.service';
           >
             Start a Project
           </a>
-          <!-- Game button: always visible -->
+          <!-- Game button: desktop only -->
           <button
             id="game-trigger"
             type="button"
@@ -65,15 +65,15 @@ import { SeoService } from './core/seo.service';
             [title]="gameState.active() ? 'Exit game (Esc)' : 'Launch rocket game'"
             [attr.aria-label]="gameState.active() ? 'Exit rocket game' : 'Launch rocket game'"
             [class]="gameState.active()
-              ? 'flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 items-center justify-center gap-1.5 rounded-lg border border-red-500/50 bg-red-500/15 px-2.5 py-1.5 text-xs font-medium text-red-400 transition-all duration-200 hover:border-red-400 hover:bg-red-500/25 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400'
-              : 'flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-all duration-200 hover:border-indigo-400/50 hover:bg-indigo-500/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400'"
+              ? 'hidden md:flex items-center justify-center gap-1.5 rounded-lg border border-red-500/50 bg-red-500/15 px-2.5 py-1.5 text-xs font-medium text-red-400 transition-all duration-200 hover:border-red-400 hover:bg-red-500/25 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400'
+              : 'hidden md:flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-all duration-200 hover:border-indigo-400/50 hover:bg-indigo-500/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400'"
           >
             @if (gameState.active()) {
               <lucide-icon name="x" [size]="14" aria-hidden="true" />
-              <span class="hidden sm:inline">Exit Game</span>
+              <span>Exit Game</span>
             } @else {
               <lucide-icon name="gamepad-2" [size]="14" aria-hidden="true" />
-              <span class="hidden sm:inline">Play</span>
+              <span>Play</span>
             }
           </button>
           <!-- Mobile menu toggle -->

@@ -1,9 +1,8 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule, Rocket, Sparkles, ArrowRight } from 'lucide-angular';
+import { LucideAngularModule, Sparkles, ArrowRight } from 'lucide-angular';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { scrollReveal } from '../../../shared/animations/animations';
-import { GameStateService } from '../../rocket-game/game-state.service';
 import { SpacetimeFabricCanvasComponent } from '../../../shared/spacetime-fabric-canvas/spacetime-fabric-canvas.component';
 
 @Component({
@@ -60,7 +59,7 @@ import { SpacetimeFabricCanvasComponent } from '../../../shared/spacetime-fabric
           </div>
         </div>
 
-        <!-- CSS 3D tech element + game trigger -->
+        <!-- CSS 3D tech element -->
         <div class="relative shrink-0 flex flex-col items-center gap-6" [@scrollReveal]>
           <div class="relative flex items-center justify-center p-6">
             <div class="pointer-events-none absolute inset-0 rounded-full bg-indigo-500/20 blur-2xl" aria-hidden="true"></div>
@@ -73,17 +72,6 @@ import { SpacetimeFabricCanvasComponent } from '../../../shared/spacetime-fabric
               <div class="face bottom"></div>
             </div>
           </div>
-          <button
-            id="mobile-game-trigger"
-            type="button"
-            class="sm:hidden flex items-center gap-2 rounded-xl border border-indigo-400/40 bg-indigo-500/20 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-            style="min-width:44px;min-height:44px;"
-            aria-label="Play rocket game"
-            (click)="onMobileTriggerClick()"
-          >
-            <lucide-icon [img]="rocketIcon" [size]="16" aria-hidden="true" />
-            <span>Play Game</span>
-          </button>
         </div>
       </div>
     </section>
@@ -125,8 +113,6 @@ import { SpacetimeFabricCanvasComponent } from '../../../shared/spacetime-fabric
 })
 export class HeroSectionComponent {
   private readonly router = inject(Router);
-  protected readonly gameState = inject(GameStateService);
-  readonly rocketIcon = Rocket;
   readonly sparklesIcon = Sparkles;
   readonly arrowRightIcon = ArrowRight;
 
@@ -136,10 +122,5 @@ export class HeroSectionComponent {
 
   navigateToContact(): void {
     this.router.navigate(['/contact']);
-  }
-
-  onMobileTriggerClick(): void {
-    this.gameState.showStartScreen.set(true);
-    this.gameState.active.set(true);
   }
 }
