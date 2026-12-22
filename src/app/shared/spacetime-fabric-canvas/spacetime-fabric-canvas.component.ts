@@ -360,15 +360,17 @@ export class SpacetimeFabricCanvasComponent implements AfterViewInit, OnDestroy 
         const sx = this.width * 0.5 + (wx + camOffsetX) * scale;
         const sy = horizonY + wy * scale;
 
-        // Lateral edge fade so the sheet dissolves softly into the dark background
+        // Lateral & bottom edge fades so the sheet dissolves softly into the dark background
         const edgeFade = Math.max(0, 1 - Math.pow(Math.max(0, (Math.abs(u) - 0.72) / 0.28), 1.6));
-        const alpha = depthAlpha * edgeFade;
+        const yNorm = this.height > 0 ? sy / this.height : 0;
+        const bottomFade = Math.max(0, 1 - Math.pow(Math.max(0, (yNorm - 0.56) / 0.41), 1.8));
+        const alpha = depthAlpha * edgeFade * bottomFade;
 
         p.sx = sx;
         p.sy = sy;
         p.scale = scale;
-        p.alpha = Math.min(0.95, alpha + energy * 0.55);
-        p.energy = Math.min(1, energy);
+        p.alpha = Math.min(0.95, alpha + energy * 0.55 * bottomFade);
+        p.energy = Math.min(1, energy * bottomFade);
         p.visible = sx > -20 && sx < this.width + 20 && sy > horizonY - 40 && sy < this.height + 20;
       }
     }
