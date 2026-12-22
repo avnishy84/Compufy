@@ -1,4 +1,15 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  PLATFORM_ID,
+  ViewChild,
+  inject,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { LucideAngularModule, Sparkles, ArrowRight } from 'lucide-angular';
 import { ButtonComponent } from '../../../shared/button/button.component';
@@ -13,17 +24,24 @@ import { SpacetimeFabricCanvasComponent } from '../../../shared/spacetime-fabric
   animations: [scrollReveal],
   template: `
     <section
+      #heroSection
       class="relative flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden bg-surface px-4 py-10 sm:px-6 sm:py-16"
     >
       <!-- Subtle architectural grid & ambient glow -->
-      <div class="pointer-events-none absolute inset-0 bg-grid-subtle [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+      <div #heroAtmosphere class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div class="absolute inset-0 bg-grid-subtle [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]"></div>
         <div class="absolute left-1/4 top-1/4 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-primary/15 blur-3xl"></div>
         <div class="absolute right-1/4 bottom-1/4 h-96 w-96 translate-x-1/2 translate-y-1/2 rounded-full bg-brand-accent/10 blur-3xl"></div>
       </div>
 
       <!-- Interactive 3D space-time fabric -->
-      <app-spacetime-fabric-canvas />
+      <app-spacetime-fabric-canvas #heroFabric />
+
+      <!-- Seamless bottom dissolve into page surface -->
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-44 bg-gradient-to-t from-surface via-surface/80 to-transparent sm:h-56"
+        aria-hidden="true"
+      ></div>
 
       <div class="relative z-10 mx-auto flex max-w-6xl flex-col items-center gap-10 text-center sm:gap-12 lg:flex-row lg:justify-between lg:text-left lg:gap-16">
         <!-- Text content: h1 renders immediately, sub-content animates in -->
@@ -111,10 +129,59 @@ import { SpacetimeFabricCanvasComponent } from '../../../shared/spacetime-fabric
     }
   `],
 })
-export class HeroSectionComponent {
+export class HeroSectionComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('heroSection', { static: true }) private heroSectionRef!: ElementRef<HTMLElement>;
+  @ViewChild('heroAtmosphere', { static: true }) private heroAtmosphereRef!: ElementRef<HTMLElement>;
+  @ViewChild('heroFabric', { read: ElementRef, static: true }) private heroFabricRef!: ElementRef<HTMLElement>;
+
   private readonly router = inject(Router);
+  private readonly ngZone = inject(NgZone);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  private scrollRaf = 0;
+  private scrollListener?: () => void;
+
   readonly sparklesIcon = Sparkles;
   readonly arrowRightIcon = ArrowRight;
+
+  ngAfterViewInit(): void {
+    if (!this.isBrowser) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    const section = this.heroSectionRef.nativeElement;
+    const atmosphere = this.heroAtmosphereRef.nativeElement;
+    const fabric = this.heroFabricRef.nativeElement;
+
+    const applyScrollFade = () => {
+      this.scrollRaf = 0;
+      const fadeDistance = Math.max(240, (section.offsetHeight || window.innerHeight || 600) * 0.75);
+      const progress = Math.min(1, Math.max(0, window.scrollY / fadeDistance));
+      const opacity = (1 - progress).toFixed(3);
+      atmosphere.style.opacity = opacity;
+      fabric.style.opacity = opacity;
+    };
+
+    this.scrollListener = () => {
+      if (!this.scrollRaf) {
+        this.scrollRaf = requestAnimationFrame(applyScrollFade);
+      }
+    };
+
+    this.ngZone.runOutsideAngular(() => {
+      applyScrollFade();
+      window.addEventListener('scroll', this.scrollListener!, { passive: true });
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.scrollRaf) {
+      cancelAnimationFrame(this.scrollRaf);
+      this.scrollRaf = 0;
+    }
+    if (this.isBrowser && this.scrollListener) {
+      window.removeEventListener('scroll', this.scrollListener);
+    }
+  }
 
   navigateToServices(): void {
     this.router.navigate(['/services']);
